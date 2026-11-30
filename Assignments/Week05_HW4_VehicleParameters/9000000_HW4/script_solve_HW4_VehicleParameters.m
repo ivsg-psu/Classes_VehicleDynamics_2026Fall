@@ -55,7 +55,7 @@ if 1~=status
     error('Had problem copying file to local directory... message is: %s\n',msg);
 end
 
-[status,msg] = copyfile(vehicleParametersFile,fullfile('Data','vehicleParameters.mat'));
+[status,msg] = copyfile(vehicleParametersFile,fullfile(pwd,'Data','vehicleParameters.mat'));
 if 1~=status
     error('Had problem making copy of file... message is: %s\n',msg);
 end
