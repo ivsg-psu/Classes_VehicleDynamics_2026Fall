@@ -38,3 +38,9 @@ StudentWork/
 
 # Student answers
 answersSoFar_*.mat
+
+# Large data, backed up internally, never committed
+LargeData/
+
+# Office lock files
+~$*
