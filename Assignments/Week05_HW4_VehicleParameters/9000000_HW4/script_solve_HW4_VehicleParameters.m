@@ -55,9 +55,37 @@ if 1~=status
     error('Had problem copying file to local directory... message is: %s\n',msg);
 end
 
-[status,msg] = copyfile(vehicleParametersFile,fullfile(pwd,'Data','vehicleParameters.mat'));
-if 1~=status
-    error('Had problem making copy of file... message is: %s\n',msg);
+% Make the generic copy, Data/vehicleParameters.mat, that later assignments
+% and grading read.
+% GUARD: this worked example uses the 2013 Toyota Prius. If a student runs
+% the example AFTER doing their own HW4, the Prius must not silently
+% replace the student's own vehicle. So, while the file name is still the
+% example's, an existing generic file with DIFFERENT parameters is left
+% alone, with a warning. (A student's own copy of this script uses their
+% own file name, so the guard does not apply to it.)
+exampleDataFileName = 'vehicleParameters_2013ToyotaPriusFour.mat';
+genericFile = fullfile(pwd,'Data','vehicleParameters.mat');
+flag_isWorkedExample = strcmp(thisDataFileName, exampleDataFileName);
+flag_makeGenericCopy = true;
+if flag_isWorkedExample && exist(genericFile,'file')
+    % Compare the parameters inside the files, not the files' bytes
+    % (saving the same data twice gives different bytes).
+    existingParameters = load(genericFile);
+    exampleParameters  = load(vehicleParametersFile);
+    flag_makeGenericCopy = false;
+    if ~isequal(existingParameters, exampleParameters)
+        warning('on','backtrace');
+        warning(['%s already holds DIFFERENT vehicle parameters, probably your own vehicle from HW4.\n' ...
+            'The worked example did NOT replace it with the example Prius.\n' ...
+            'To use the example Prius anyway, delete that file and run this script again.'], genericFile);
+    end
+end
+
+if flag_makeGenericCopy
+    [status,msg] = copyfile(vehicleParametersFile,genericFile);
+    if 1~=status
+        error('Had problem making copy of file... message is: %s\n',msg);
+    end
 end
 
 
