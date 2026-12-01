@@ -117,6 +117,12 @@
 % - Removed Functions/script_Week07_HW6_BicycleModelDynamics.p, an older
 %   % copy of the one in Assignments/Week07_HW6_BicycleModelDynamics
 % - README rewritten for students
+%
+% 2026_12_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_2026Fall
+%   % * Exam mode (the "else" branch, used when the first "if 1==1" in the
+%   %   % run order is changed to "if 1==0") now runs Week10_Exam2 instead of
+%   %   % Week06_EXAM1. The gate stays in quiz mode for now.
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -366,8 +372,14 @@ if 1==1
     scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week09_Quiz25_TirePropertiesCamber',true);
 
 else
-	% Run Week06_EXAM1? (Quiz 14)
-	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week06_EXAM1',true);
+	% This section only for exams: change the "if 1==1" above to "if 1==0"
+	% to skip the quizzes and go straight to the exam.
+
+	% % Run Week06_EXAM1? (Quiz 14)
+	% scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week06_EXAM1',true);
+
+	% Run Week10_Exam2?
+	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Exam2',true);
 end
 
 
