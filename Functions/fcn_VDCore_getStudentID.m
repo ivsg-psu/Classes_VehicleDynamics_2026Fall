@@ -182,7 +182,7 @@ if ~exist('thisStudentID','var')
 	selections(numQuestions).FunctionMore = [];
 	selections(numQuestions).FunctionPreMenu = {[]};
 	selections(numQuestions).FunctionMoreInputs = {30};
-	selections(numQuestions).FunctionSubmission = '[answers, numBadOptionInputs, flag_exitMain] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs)';
+	selections(numQuestions).FunctionSubmission = '[answers, numBadOptionInputs, flag_exitMain] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs);';
 	selections(numQuestions).FunctionSubmissionOptions = {'.'};
 	selections(numQuestions).isAllowableMenuOption = true;
 	selections(numQuestions).AnswerGradingCorrect = nan;
