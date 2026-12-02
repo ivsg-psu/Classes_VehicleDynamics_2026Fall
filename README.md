@@ -83,6 +83,63 @@ Lecture slides in /Documents whose names end in "password" are locked. Their pas
 
 ***
 
+<!-- CODE DEVELOPMENT GUIDELINES -->
+## Code development guidelines
+
+These guidelines apply to VDCore, VDClass, and the semester repo (now 2026Fall). The same text is in all three READMEs; change all three together. They were set by Sean Brennan on 2026-12-02. Part A is in order of importance: when two tasks compete, the one that serves the higher guideline comes first. Parts B to E say how to apply Part A.
+
+### A. Priorities, most important first
+
+1. **What already works should keep working.**
+   - 1a. Every function file (`fcn_...`) and every Simulink model has its own test script, beside it. Internal helper functions are tested through their parent function's script. Scripts are tested by running them. Files named `OLD_...` and files in `DEPRECATED/` are not tested (see E3, E4).
+   - 1b. The tests include the expected usage scenarios, taken from the shared standard test cases (D2).
+   - 1c. After a change, the tests run for every function the change can affect: the changed function, its callers, and what it calls.
+   - 1d. Anything that breaks a test today becomes a test case for tomorrow.
+   - 1e. A test script is created when its function is created (placeholders are fine), so that errors found during development have a place to land. Tests drive development; they are not added at the end.
+2. **Quality before quantity.**
+   - 2a. Code is clearly functionalized. Each function checks its inputs (MATLAB's `arguments` block, or the DebugTools checker) and clearly describes its outputs. No function passes a variable along while ignoring its type or shape: a column is indexed as a column (`x(:,1)`), not by element (`x(1)`). **Fast mode:** where it can, a function lets its caller skip input checks and other verification for speed (in IVSG functions: `FigNum = -1`, or the `MATLABFLAG_<REPO>_FLAG_CHECK_INPUTS` flag). A caller who turns checks off is expected to have validated the inputs higher in the call stack, and takes responsibility for them. Each test script includes a fast-mode case showing the same results with checks on and off.
+   - 2b. When the same logic appears in two or more places, it becomes a shared helper function: explicit, well scoped, and tested.
+   - 2c. Related variables are passed together in structures organized by topic (for example vehicle parameters, controller parameters, vehicle states), so a user can see which functions are affected when a new assumption needs a new variable.
+3. **When adding quantity (for example, a new group of functions), keep the scope of the addition very clear.**
+   - 3a. A function's name leads the user directly to the folder or subfolder where it is found, and folders follow one organizational rule across the repo.
+   - 3b. **Interface changes are deliberate, never incidental.** New functionality is added with the smallest change to existing inputs and outputs: a new dimension in data organized by columns (or rows) goes in trailing columns (or rows), never at the front, and existing arguments are not reordered just to make room. An interface *should* change when the change is itself an improvement under Part A, for example replacing a run of single parameters with a topic structure (2c). Such a change is made under B1 (build beside, retire the old) and E1 (listed with its test).
+
+### B. Tie-breakers when two guidelines pull apart
+
+- B1. **Build beside, then retire.** A function whose interface must change is rebuilt as a new function beside the old one. The old one keeps working, with its tests, until every caller has moved to the new one; then it is retired (E3).
+- B2. **Vectors inside solvers, names at boundaries.** Inside an integrator (Runge-Kutta, Simulink) the states are one column vector. Wherever a person reads or writes states, they are a structure with named fields, made by the model's own conversion function. Code outside those conversion functions never picks a state by its number.
+- B3. **Deadlines.** A deadline may move one task ahead of its stage, but never past Part A1 (keep working) for the code that task touches.
+- B4. **MATLAB and Simulink run the same code.** Simulink blocks call the same MATLAB functions where they can, and MATLAB code is written so Simulink can call it (for example, block parameters must be numbers or numeric structures). Simulink models are templates: a test makes a copy of the model (`Simulink.SimulationInput`) and sets parameters only on the copy, never in the saved model. This keeps the template free of fixed values and shows which parameters each test changes.
+
+### C. Conventions
+
+- C1. **Axes and units.** Vehicle body axes: ISO (x forward, y left, z up). Map and track plots: ENU (east, north, up), origin at the Test Track base station. Units: SI (meters, kilograms, seconds); angles in radians inside code, degrees only in labels and printed text.
+- C2. **Signs and path errors.** Steering angle is positive to the left; yaw angle and yaw rate are positive counterclockwise seen from above. Errors are measured of the vehicle relative to the reference path, not the reverse: the lateral offset is positive when the vehicle is to the left of the path, and the heading error is the vehicle's heading minus the path's heading at the projected point. The projected point is found by orthogonal projection from the reference path to a chosen point on the vehicle (use the Path library's projection functions; a path can give more than one candidate). Three vehicle points are common: the center of the rear axle (the research community's default, used almost exclusively below 5 m/s), the center of gravity (CG), and a look-ahead point ahead of the vehicle along its longitudinal axis, whose distance is measured from the rear axle (most common) or from the CG (common alternative). **In this repo and its homework, all projections and look-ahead distances use the CG**, as taught in the lectures, for every model.
+- C3. **Data layout.** States and other long variables are columns. A single state is an n x 1 column; a time history is N x n (one row per time step, one column per state or signal). New states or signals are added as trailing columns.
+- C4. **State order** for all models: global position and heading first `[X Y Phi]`, then body-fixed velocities `[U V r]`, then wheel speeds `[omega1 omega2 omega3 omega4]`, then other states (to be set as models are added). A model without one of these states skips it and keeps the order of the rest (for example, a model with constant U has `[X Y Phi V r]`). Existing models with another order keep working until rebuilt (B1). Model names count degrees of freedom without the pose, as is usual in the field: `[X Y Phi]` comes from a separate step that integrates the body velocities into global coordinates (so dt7dof = `U V r` + 4 wheel speeds; st5dof = `U V r` + front and rear wheel speeds).
+- C5. **Wheel numbering:** 1 = left front, 2 = left rear, 3 = right rear, 4 = right front.
+- C6. **Field names.** One set of names is used in every structure: `X`, `Y`, `Phi`, `U`, `V`, `r`, `omega1` to `omega4` (wheel speeds, each its own state and column, numbered as in C5; never one 4 x 1 vector), `SteeringAngle` (road wheel angle). New names are added to this list before they are used.
+- C7. **Argument style: Name=Value.** Positional arguments are error-prone and hard to read, and code that matures here is often ported to Python, where keyword arguments are the norm. So new functions take only their main data inputs by position (a few, in a fixed order; a topic structure counts as one input), and every setting or option as Name=Value (MATLAB `arguments` block, `options.<Name>`), which maps directly to Python keyword arguments. Existing positional functions move to Name=Value under B1: while they move, a library function accepts both forms (old positional calls keep working, new callers use Name=Value), and the positional form is retired (E3) once no caller uses it.
+
+### D. Testing
+
+- D1. Each test script follows the IVSG template sections (demo, test, fast mode, bug cases, fail conditions).
+- D2. **Standard test cases** come from one helper function in VDClass, so the range of conditions is the same everywhere and visible in one place; new cases are added only there. They include: zero input and zero state; constant input and constant state; a single sine (one period, zero otherwise); a repeated sine; a pseudo-random binary sequence with random amplitudes and dwell times (fixed seed). Steering amplitudes, as road wheel angle: modest about 3 degrees, severe about 20 degrees, beyond saturation up to the limit, about 25 degrees. Speed: 20 m/s. Vehicle: the 2013 Toyota Prius parameter set (`Data/vehicleParameters_2013ToyotaPriusFour.mat`).
+- D3. **Passing.** A MATLAB model and its Simulink twin must agree within the tolerances set in one function (now 1E-6 on every state and input), using the same solver and step (for example, RK4 and ode4 at the same deltaT). When two different models disagree, neither is assumed right: the difference is recorded and investigated.
+
+### E. How changes are made
+
+- E1. **All work is on a branch.** On a branch, any change may be made: new files, changes to a function's inputs, outputs or results, moves, deletes, and changes to `OLD_` and `DEPRECATED/` files. Every change that alters an interface or a result, and every move or delete, is listed in the commit notes with the test that checks it. Prefer retiring (E3) to deleting: a function other code might call is moved to `DEPRECATED/`, not deleted. Deleting is for files nothing calls, exact duplicates, and generated files.
+- E2. **Review before merge.** The repo owner tests and reviews each branch; only the repo owner merges into `main`.
+- E3. **Retiring a function.** It moves to `DEPRECATED/` as a short wrapper that warns once per MATLAB session (a global flag stops repeated warnings) and then calls its replacement. `DEPRECATED/` exists to catch other code that still calls the old name, with a clear message instead of a crash.
+- E4. **`OLD_` files** (prefix or suffix) are reference copies of code being rebuilt elsewhere. They are kept as they are until the replacement is built and tested, then retired. They are not brought up to these guidelines.
+- E5. **Done includes documentation.** A change is finished only when the function's header and the README's function list match the code.
+- E6. **When unsure, keep going safely.** Take the choice that is easiest to undo, write the assumption down where the next person will see it (commit notes or the work queue), and continue; collect the questions for the repo owner.
+
+<a href="#classes_vehicledynamics_2026fall">Back to top</a>
+
+***
+
 <!-- Syllabus -->
 ## Syllabus
 
