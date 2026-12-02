@@ -123,6 +123,12 @@
 %   % * Exam mode (the "else" branch, used when the first "if 1==1" in the
 %   %   % run order is changed to "if 1==0") now runs Week10_Exam2 instead of
 %   %   % Week06_EXAM1. The gate stays in quiz mode for now.
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_2026Fall
+%   % * Quiz mode runs Week10_Quiz26_MagicTireModel,
+%   %   % Week10_Quiz27_FrictionSimilarity and Week10_Quiz28_LuGreModel
+%   %   % after Quiz25 (W018)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -370,6 +376,15 @@ if 1==1
 
 	% Run Week09_Quiz25_TirePropertiesCamber?
     scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week09_Quiz25_TirePropertiesCamber',true);
+
+	% Run Week10_Quiz26_MagicTireModel?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz26_MagicTireModel',true);
+
+	% Run Week10_Quiz27_FrictionSimilarity?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz27_FrictionSimilarity',true);
+
+	% Run Week10_Quiz28_LuGreModel?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz28_LuGreModel',true);
 
 else
 	% This section only for exams: change the "if 1==1" above to "if 1==0"
