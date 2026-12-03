@@ -123,6 +123,15 @@
 %   % * Exam mode (the "else" branch, used when the first "if 1==1" in the
 %   %   % run order is changed to "if 1==0") now runs Week10_Exam2 instead of
 %   %   % Week06_EXAM1. The gate stays in quiz mode for now.
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_2026Fall
+%   % * The run order lists script_Week00_Testing_Internet (an optional
+%   %   % internet test) as done, in quiz and exam mode, so students see
+%   %   % its name; it is never run automatically (W080)
+%   % * Removed a repeated "run the script" block at the end of the run
+%   %   % order: the chosen assignment ran a second time after it
+%   %   % finished (Q116)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -289,6 +298,12 @@ scriptToRun = ''; % Assume an empty script to start
 
 fprintf(1,'Checking which scripts need to run:\n');
 
+% Week00_Testing_Internet: an optional internet test, never run
+% automatically. It is listed (as done) so students see its name, and so a
+% run shows at once that this version of the demo is installed.
+fprintf(1,'Optional test, listed as done           : ');
+fcn_DebugTools_cprintf('Blue',' script_Week00_Testing_Internet \n');
+
 if 1==1
 	% Run Week01_Quiz01_Intro?
 	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week01_Quiz01_Intro',false);
@@ -393,12 +408,6 @@ else
 	fprintf(1,['\nAll caught up! No unsubmitted assignments were found. \n\n' ...
 		'If you wish to re-run a particular script, type the script name in the command line (when >> appears). \n' ...
 		'Do not double-click the script - this will not work.\n']);
-end
-
-if ~isempty(scriptToRun)
-	run(scriptToRun);
-else
-	disp('All caught up! No unsubmitted assignments were found. If you wish to re-run a particular script, type the script name in the following command line, when >> appears. Do not double-click the script - this will not work.');
 end
 
 
