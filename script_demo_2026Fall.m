@@ -132,6 +132,14 @@
 %   % * Removed a repeated "run the script" block at the end of the run
 %   %   % order: the chosen assignment ran a second time after it
 %   %   % finished (Q116)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_2026Fall
+%   % * After the install, fcn_VDCore_cleanPath takes off the path other
+%   %   % copies of the course's libraries (W088, D131)
+%   % * Quiz mode runs Week10_Quiz26_MagicTireModel,
+%   %   % Week10_Quiz27_FrictionSimilarity and Week10_Quiz28_LuGreModel
+%   %   % after Quiz25 (W018, D136)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -267,6 +275,17 @@ end
 
 %%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
 
+%% Clean the MATLAB path (W088, D131)
+% MATLAB keeps, for the whole session, every folder other projects put on
+% the path; a same-named function there could run instead of this course's.
+% This takes off the path, for this session only, other copies of the
+% course's libraries and any folder holding functions named like the
+% course's, and prints what it removed. MATLAB's own folders are never
+% touched and the path is never saved.
+if exist('fcn_VDCore_cleanPath','file')
+	fcn_VDCore_cleanPath;
+end
+
 
 %% Check if repo is ready for release
 % Slow: runs every test script in the repo. Use before a release only.
@@ -304,7 +323,7 @@ fprintf(1,'Checking which scripts need to run:\n');
 fprintf(1,'Optional test, listed as done           : ');
 fcn_DebugTools_cprintf('Blue',' script_Week00_Testing_Internet \n');
 
-if 1==1
+if 1==0
 	% Run Week01_Quiz01_Intro?
 	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week01_Quiz01_Intro',false);
 
@@ -385,6 +404,15 @@ if 1==1
 
 	% Run Week09_Quiz25_TirePropertiesCamber?
     scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week09_Quiz25_TirePropertiesCamber',true);
+
+	% Run Week10_Quiz26_MagicTireModel?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz26_MagicTireModel',true);
+
+	% Run Week10_Quiz27_FrictionSimilarity?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz27_FrictionSimilarity',true);
+
+	% Run Week10_Quiz28_LuGreModel?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz28_LuGreModel',true);
 
 else
 	% This section only for exams: change the "if 1==1" above to "if 1==0"

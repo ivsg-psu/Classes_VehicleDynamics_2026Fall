@@ -173,17 +173,116 @@ function fcn_DebugTools_autoInstallRepos(...
 % - In fcn_DebugTools_autoInstallRepos
 %   % * Updated fcn_INTERNAL_isThisComputerOnline
 %   % * Same change as in external function
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * BUG FIX: offline Macs were called online by the installer's
+%   %   % online check (fcn_INTERNAL_isThisComputerOnline), so it tried to
+%   %   % download instead of using the installed packages. Now the same
+%   %   % logic as fcn_DebugTools_isThisComputerOnline (2026_12_02): the
+%   %   % ping uses each system's own command (new
+%   %   % fcn_INTERNAL_isOnlineByPing), and Java isReachable no longer
+%   %   % decides (VDCore W068)
+%
+% 2026_12_03b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * BUG FIX: the newest installed DebugTools was picked by
+%   %   % alphabetical order, so an old DebugTools_v2023_... folder beat
+%   %   % DebugTools_2026_...; now picked by the date in the name (new
+%   %   % fcn_INTERNAL_findNewestReleaseFolder)
+%   % * BUG FIX: GitHub was asked for DebugTools' newest release twice per
+%   %   % run, using two of its 60 hourly requests; now once
+%   % * BUG FIX: removing old releases searched "<shortName>*", which
+%   %   % could match (and delete) another library starting with the same
+%   %   % letters, and "Utilities\*" (every library) for a release name
+%   %   % with no underscore; now "<shortName>_*", folders only, and
+%   %   % nothing when there is no short name
+%   % * BUG FIX: the search for a prior DebugTools install used
+%   %   % 'DebugTools*.', which likely matches nothing on Mac and Linux
+%   % * BUG FIX: run inside the DebugTools repo, it made an Installer
+%   %   % folder there, though its comment said it would not (W008)
+%   % * dependency_name(1:10) replaced by startsWith, which also works for
+%   %   % names shorter than 10 characters
+%   % * NEW: hand-off. thisInstallerRelease names the release this code
+%   %   % belongs to (EDIT HERE before each release). If a NEWER
+%   %   % DebugTools is installed during the run, this installer hands
+%   %   % the rest of the job to that newer installer at once, so its
+%   %   % fixes work on the first run, not the next one. Guarded against
+%   %   % loops (global FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING, only
+%   %   % to a strictly newer release, never inside DebugTools)
+%   % * BUG FIX (B001): the internal online check gave weboptions its
+%   %   % timeout in milliseconds, read as seconds, so an offline check
+%   %   % hung; now timeout/1000 (same fix as isThisComputerOnline)
+%   % * BUG FIX (B002): its web checks ask for a new connection each
+%   %   % time ("Connection: close"); a reused connection made the first
+%   %   % check after the network dropped wait ~20 s
+%
+% 2026_12_03c by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W005: the newest release of each repo is read from the redirect
+%   %   % of github.com/<owner>/<repo>/releases/latest (a web page, not
+%   %   % the API), so a normal install uses none of the API's 60
+%   %   % requests per hour per network address; the API is asked only
+%   %   % if the page gives no tag (new fcn_INTERNAL_tagFromReleasesPage,
+%   %   % a copy of the one in fcn_DebugTools_findLatestGitHubRelease)
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W010: before contacting GitHub, asks how many API requests are
+%   %   % left (free; INTERNAL copy of fcn_DebugTools_queryGitHubRateLimit).
+%   %   % Under rateLimitThreshold (EDIT HERE, 20): GitHub is not contacted;
+%   %   % installed libraries are used, with a message saying what
+%   %   % happened, when to come back, and that it is not the user's
+%   %   % fault; with nothing installed, it stops with that message. The
+%   %   % environment variable MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT
+%   %   % forces one run (cleared when read). Count unknown: continues.
+%   % * W010: each installed library folder gets installedFrom.txt (its
+%   %   % repo URL), also added to older installs at the next online run
+%   % * BUG FIX (B003): offline, every library after DebugTools still
+%   %   % asked GitHub for its release, so the install stopped; now the
+%   %   % newest installed release is found by installedFrom.txt
+%
+% 2026_12_04b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+%   % * BUG FIX (Mac and Linux, W011, from VDCore): the path was split on
+%   %   % ';' only, so nothing was removed there; now pathsep
+%   % * thisInstallerRelease set to DebugTools_2026_12_04b for the release
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude; for
+% the release after DebugTools_2026_12_04b)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W012 (D027, D031): the list of repos grows as it is installed: each
+%   %   % installed repo's dependencies.json is read (INTERNAL copy of
+%   %   % fcn_DebugTools_readDependencyList) and the repos it names are
+%   %   % added, each printed with "(needed by ...)". A repo is never added
+%   %   % twice (cycles, shared libraries), nor the repo being set up (read
+%   %   % from its .git/config); a chain deeper than maxDependencyDepth
+%   %   % (EDIT HERE, 10) stops with the chain printed
+%   % * Offline or near GitHub's limit (D030, Q044: A): the whole list is
+%   %   % checked first; if libraries are missing, one error names all of
+%   %   % them and who needs each, says nothing was added to the path, and
+%   %   % gives both ways out (connect, or copy a Utilities folder)
+%   % * thisInstallerRelease set to DebugTools_2026_12_05 for the release
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W017: INTERNAL copy of fcn_DebugTools_readDependencyList updated:
+%   %   % an empty file lists nothing; a byte-order mark is skipped;
+%   %   % Subfolders must be plain folder names; one Name given to two
+%   %   % different repos stops, naming both
+%   % * W017: a library listed from outside github.com/ivsg-psu is
+%   %   % installed with a "use it with caution" note
+%   % * W017 (D043): with MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = 1, a library
+%   %   % with no dependencies.json is named (for the maintainer only)
+%   % * W017: when GitHub gives no release for a repo, the error names it,
+%   %   % who needs it, and the likely causes (misspelled, no release yet,
+%   %   % or private: IVSG libraries must be public repos)
+%   % * thisInstallerRelease set to DebugTools_2026_12_06 for the release
 
 % TO-DO:
-% - Would like to have the following functionality:
-% During the install, the packages needed for each dependency are also
-% checked and added to the dependency list. Thus, if a dependency that is
-% listed contains unlisted dependencies, then the unlisted dependencies are
-% also added. The only exception to this is if a dependency is listed that
-% is the same as the target code set: for example, if install of the
-% PathTools library depends on MapTools, and MapTools depends on PathTools,
-% then PathTools is NOT installed as a Utility under PathTools alongside
-% MapTools.
+% - (Done in W012, 2026_12_04: the libraries each dependency needs are
+%   added to the list, and the repo being set up is never installed into
+%   its own Utilities folder.)
 
 %% Debugging and Input checks
 
@@ -338,6 +437,25 @@ end
 % useful that MATLAB made their own!
 root_directory_name = pwd;
 
+% Is this function running inside the DebugTools repo itself? There, the
+% file in Functions is the source of this installer, and no Installer
+% folder copy should be made (see the copy step near the end)
+flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions','fcn_DebugTools_autoInstallRepos.m'),'file');
+
+% EDIT HERE, before every DebugTools release: the release this installer
+% code belongs to (the GitHub tag the release will get). It lets an old
+% copy of this installer (for example, a repo's Installer folder) see that
+% a NEWER DebugTools has been installed, and hand the rest of the work to
+% that newer installer in the same run (see "Hand off" below).
+thisInstallerRelease = 'DebugTools_2026_12_06';
+
+% EDIT HERE: when GitHub says fewer than this many API requests are left
+% this hour (for this network address, shared by everyone on it), the
+% installer does not contact GitHub at all and uses the libraries already
+% installed (W010, D024). This keeps a reserve, so a fix can still be
+% downloaded after something on the network has used up most of them.
+rateLimitThreshold = 20;
+
 %% Check to see if DebugTools is available
 % This section checks to see if DebugTools is installed and, if there's
 % internet, whether the installation is the latest version. There's 4
@@ -363,14 +481,29 @@ flag_previousDebugFound = fcn_INTERNAL_checkForPriorDebugInstall;
 % Check if online using internal tool
 flag_isOnline = fcn_INTERNAL_isThisComputerOnline;
 
-% Eliminate the bad case first - the computer is offline and no previous
-% install found
+% W010: when online, first ask GitHub how many requests are left (asking
+% is free). Too few: treat this run like an offline one, using only what
+% is already installed, and say so. Offline: the same, without asking.
+rateLimitMessage = '';
+if flag_isOnline
+	[flag_useInstalledOnly, rateLimitMessage] = fcn_INTERNAL_checkRateLimitGuard(rateLimitThreshold);
+else
+	flag_useInstalledOnly = true;
+end
+
+% Eliminate the bad case first - the computer is offline (or must not
+% contact GitHub) and no previous install found
 flag_debugInstallNeeded = []; % Set equal to blank to create a fail case
-if ~flag_isOnline
-	% We are offline
+if flag_useInstalledOnly
+	% We are offline, or near GitHub's limit
 	if ~flag_previousDebugFound
 		% This is CASE1
-		error('An install is needed of DebugTools, but the computer is offline and no previous installations could be found. Must exit.')
+		if isempty(rateLimitMessage)
+			error('An install is needed of DebugTools, but the computer is offline and no previous installations could be found. Must exit.')
+		else
+			error('%s\nDebugTools is not installed yet, so there is nothing to fall back on. Please run this again after the time above.\n%s', ...
+				rateLimitMessage, fcn_INTERNAL_forceHelpText);
+		end
 
 	else
 		% This is CASE2
@@ -380,13 +513,17 @@ if ~flag_isOnline
 		% online. Assume using latest release if prior install, but warn user
 		saved = warning("query","backtrace");
 		warning("off","backtrace");
-		warning('Computer is offline, but prior version of DebugTools was found. Using this prior version');
+		if ~flag_isOnline
+			warning('Computer is offline, but prior version of DebugTools was found. Using this prior version');
+		else
+			warning('%s\nUsing the libraries already installed in the Utilities folder.', rateLimitMessage);
+		end
 		warning(saved);
 		flag_debugInstallNeeded = false;
 
-		searchString = fullfile(pwd,'Utilities',cat(2,'DebugTools','*'));
-		tempPath = dir(searchString);
-		latestDebugReleaseName = tempPath(end).name;
+		% Pick the newest installed release by the date in its name (not
+		% by alphabetical order, which can pick an old release)
+		latestDebugReleaseName = fcn_INTERNAL_findNewestReleaseFolder(fullfile(pwd,'Utilities'),'DebugTools');
 	end
 else
 	% We we are online, so check latest release... Pull out owner and repoName of DebugTools
@@ -465,23 +602,173 @@ if flag_debugInstallNeeded
 		fcn_INTERNAL_addSubdirectoriesToPath(debugDirectory,{'Functions','Data'});
 
 	end %
-else
+elseif ~flag_useInstalledOnly
+	% (When using installed libraries only, the loop below prints this)
 	fprintf(1,'\tUsing previously installed library: %s\n',latestDebugReleaseName);
 end
 
+%% Hand off to a newer installer, if one is now installed
+% If the DebugTools release now in Utilities is NEWER than this installer
+% code (thisInstallerRelease), the newer installer finishes the job, in
+% this same run, so its fixes are used at once instead of on the next run.
+% Guards against handing off in a loop:
+%  * only to a strictly newer release;
+%  * never while a hand-off is already running (the global flag below;
+%    the newer installer sees it and does the work itself);
+%  * never inside the DebugTools repo, where this file is the code being
+%    worked on;
+%  * only if the function found really is the installed copy.
+% A global on purpose: it must reach the OTHER copy of this installer,
+% and old releases cannot take a new input for it
+global FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING %#ok<GVMIS>
+if ~flag_runningInsideDebugTools ...
+		&& isempty(FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING) ...
+		&& fcn_INTERNAL_isReleaseNewer(latestDebugReleaseName, thisInstallerRelease)
+
+	newerInstallerFolder = fullfile(root_directory_name,'Utilities',latestDebugReleaseName,'Functions');
+	newerInstallerFile   = fullfile(newerInstallerFolder,'fcn_DebugTools_autoInstallRepos.m');
+	if 2==exist(newerInstallerFile,'file')
+		% Make a function handle to the installed copy: inside its folder,
+		% that copy is the one MATLAB finds
+		cd(newerInstallerFolder);
+		handleNewerInstaller = @fcn_DebugTools_autoInstallRepos;
+		cd(root_directory_name);
+		handleInfo = functions(handleNewerInstaller);
+
+		if strcmpi(handleInfo.file, newerInstallerFile)
+			% This installer just installed the newer DebugTools, so it
+			% refreshes the repo's Installer copy now: the newer installer
+			% will find DebugTools already installed and would skip it
+			if flag_debugToolsWasInstalled
+				fcn_INTERNAL_copyInstallerIntoRepo(root_directory_name, ...
+					fullfile(root_directory_name,'Utilities',latestDebugReleaseName));
+			end
+			fprintf(1,'\tHanding off to the newer installer in %s (this installer is from %s)\n', ...
+				latestDebugReleaseName, thisInstallerRelease);
+			FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING = 1;
+			% Clear the flag again however the newer installer ends
+			% (even with an error)
+			handOffCleanup = onCleanup(@fcn_INTERNAL_clearHandOffFlag);
+			handleNewerInstaller(dependencyURLs, dependencySubfolders, varargin{:});
+			clear handOffCleanup
+			return
+		else
+			warning('backtrace','off');
+			warning('Did not hand off to the newer installer %s: MATLAB found %s instead. Continuing with this installer.', ...
+				newerInstallerFile, handleInfo.file);
+			warning('backtrace','on');
+		end
+	end
+end
+
 %% Other folders
-% Loop over installs of non-debug folders
-for ith_repo = 1:length(orderedListOfRequestedInstalls)
+% The list of repos to install grows as it is worked through (W012, D027):
+% after each repo is installed (or found installed), its dependencies.json
+% is read, and every repo it names that is not on the list yet is added to
+% the end. So a library brings the libraries it needs, and they bring
+% theirs. Releases made before W012 have no such file and add nothing.
+% Guards: a repo already on the list is never added again (this stops
+% cycles, A needs B needs A, and installs a shared library once), and a
+% chain deeper than maxDependencyDepth stops with the chain printed, so a
+% wrong file cannot run on forever.
+
+% EDIT HERE: how deep a chain of libraries needing libraries may go
+maxDependencyDepth = 10;
+
+parentOfRepo = zeros(length(orderedListOfRequestedInstalls),1); % 0: asked for by this repo itself
+depthOfRepo  = ones(length(orderedListOfRequestedInstalls),1);
+visitedRepoKeys = cellfun(@fcn_INTERNAL_normalizeRepoURL, orderedListOfRequestedInstalls, 'UniformOutput', false);
+% This repo itself is never installed into its own Utilities folder, even
+% if a library lists it (its address is read from git, when it has one)
+thisRepoURL = fcn_INTERNAL_findThisRepoURL(root_directory_name);
+if ~isempty(thisRepoURL)
+	visitedRepoKeys{end+1,1} = fcn_INTERNAL_normalizeRepoURL(thisRepoURL);
+end
+
+% Offline, or near GitHub's limit (W010): do not contact GitHub; use the
+% newest installed release of each repo, found by the installedFrom.txt
+% file each install leaves in its folder (B003). Nothing is removed or
+% downloaded. The whole list is checked first (D030, Q044: A): if any
+% library is missing, one error names all of them and who needs each, and
+% nothing is added to the path.
+if flag_useInstalledOnly
+	installedNames = {};
+	missingText = {};
+	ith_repo = 0;
+	while ith_repo < length(orderedListOfRequestedInstalls)
+		ith_repo = ith_repo + 1;
+		thisURL = orderedListOfRequestedInstalls{ith_repo};
+		if ith_repo==1
+			dependency_name = latestDebugReleaseName; % DebugTools, found above
+		else
+			dependency_name = fcn_INTERNAL_findInstalledReleaseByMarker(fullfile(pwd,'Utilities'), thisURL);
+		end
+		installedNames{ith_repo,1} = dependency_name; %#ok<AGROW>
+		if isempty(dependency_name)
+			% Not installed: its own list cannot be read either
+			missingText{end+1,1} = sprintf('    %s%s', thisURL, fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo)); %#ok<AGROW>
+			continue
+		end
+		[orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys] = ...
+			fcn_INTERNAL_addListedDependencies(fullfile(pwd,'Utilities',dependency_name), ith_repo, ...
+			orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys, maxDependencyDepth);
+	end
+
+	if ~isempty(missingText)
+		missingMessage = sprintf(['%d of the libraries this repo needs are not installed in the Utilities folder, ' ...
+			'and they cannot be downloaded now:\n%s\nNothing was added to the path. Two ways to fix this:\n' ...
+			'  1. Connect to the internet and run this again.\n' ...
+			'  2. Copy the whole Utilities folder from a computer that has already run this repo''s demo into %s, ' ...
+			'then run this again (installed copies are recognized by the installedFrom.txt file in each).'], ...
+			length(missingText), strjoin(missingText', newline), root_directory_name);
+		if isempty(rateLimitMessage)
+			error('fcn_DebugTools_autoInstallRepos:missingOffline', 'The computer is offline. %s', missingMessage);
+		else
+			error('fcn_DebugTools_autoInstallRepos:missingOffline', '%s\n%s\n%s', ...
+				rateLimitMessage, missingMessage, fcn_INTERNAL_forceHelpText);
+		end
+	end
+
+	for ith_repo = 1:length(installedNames)
+		fprintf(1,'\tUsing previously installed library: %s (GitHub not contacted)%s\n', installedNames{ith_repo}, ...
+			fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo));
+		fcn_INTERNAL_addSubdirectoriesToPath(fullfile(pwd,'Utilities',installedNames{ith_repo}), orderedListOfSubfolders{ith_repo,1});
+	end
+end
+
+% Online: install each repo on the list, newest release
+ith_repo = 0;
+while ~flag_useInstalledOnly && ith_repo < length(orderedListOfRequestedInstalls)
+	ith_repo = ith_repo + 1;
 
 	thisURL = orderedListOfRequestedInstalls{ith_repo};
 
 	% Pull out owner and repoName
 	[owner, repoName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(thisURL);
+	if parentOfRepo(ith_repo) > 0
+		fprintf(1,'\tLibrary %s is added to the list%s\n', repoName, ...
+			fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo));
+	end
 
 	% Check latest release
-	latestReleaseStruct = fcn_INTERNAL_findLatestGitHubRelease(owner, repoName, (-1));
-
-	dependency_name      = latestReleaseStruct.tag_name;
+	if ith_repo==1 && ~isempty(latestDebugReleaseName)
+		% DebugTools is always first on this list, and its release was
+		% already found above. Asking GitHub again would use up another of
+		% its limited hourly requests (60 per hour per network address)
+		dependency_name = latestDebugReleaseName;
+	else
+		try
+			latestReleaseStruct = fcn_INTERNAL_findLatestGitHubRelease(owner, repoName, (-1));
+		catch ME
+			% W017 (case C12): say which repo, who needs it, and the
+			% likely causes, including IVSG's rule that every library
+			% must be a public repo (a private one looks missing)
+			error('fcn_DebugTools_autoInstallRepos:repoNotFound', '%s', ...
+				fcn_INTERNAL_repoNotFoundText(thisURL, ...
+				fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo), ME.message));
+		end
+		dependency_name     = latestReleaseStruct.tag_name;
+	end
 	dependency_subfolders = orderedListOfSubfolders{ith_repo,1};
 	dependency_url        = cat(2,'https://github.com/',...
 		owner,'/',...
@@ -489,9 +776,19 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 		dependency_name,'.zip');
 
 	% Check if prior releases exist in Utilities
+	% Only folders named <shortName>_..., so that, for example, a search
+	% for "Path" releases cannot match (and delete) "PathClass_..."
+	% folders. A release name with no underscore gives no short name, and
+	% then nothing is removed (before, the search became "Utilities\*",
+	% which would have removed every other installed library)
 	shortDependencyName = extractBefore(dependency_name,'_');
-	searchString = fullfile(pwd,'Utilities',cat(2,shortDependencyName,'*'));
-	tempPath = dir(searchString);
+	if isempty(shortDependencyName) || ismissing(string(shortDependencyName))
+		tempPath = struct('name',{}); % an empty list: nothing to remove
+	else
+		searchString = fullfile(pwd,'Utilities',cat(2,char(shortDependencyName),'_*'));
+		tempPath = dir(searchString);
+		tempPath = tempPath([tempPath.isdir]);
+	end
 	flagsReposToRemove = ~strcmp({tempPath.name},dependency_name);
 	thisFolder = fullfile(pwd,'Utilities');
 	for ith_flag = 1:length(flagsReposToRemove)
@@ -544,55 +841,19 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 		fcn_INTERNAL_addSubdirectoriesToPath(expectedDirectory,dependency_subfolders);
 	end
 
+	% Record which repo this folder came from, so a later offline run can
+	% find it (W010). Also added to folders installed before this existed.
+	fcn_INTERNAL_writeInstallMarker(expectedDirectory, thisURL);
+
+	% Add the repos this one needs, from its dependencies.json (W012)
+	[orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys] = ...
+		fcn_INTERNAL_addListedDependencies(expectedDirectory, ith_repo, ...
+		orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys, maxDependencyDepth);
+
 	% If Debug install, copy this file into Installer folder UNLESS debugging within
 	% DebugTools (as this overwrites the changes!!)
-	if ith_repo==1 && flag_debugToolsWasInstalled
-
-		% Does the directory "Installer" exist?
-		installler_folder_name = fullfile(root_directory_name,'Installer');
-		if ~exist(installler_folder_name,'dir')
-			% If we are in here, the directory does not exist. So create it
-			% using mkdir
-			[success_flag,error_message,message_ID] = mkdir(root_directory_name,'Installer');
-
-			% Did it work?
-			if ~success_flag
-				warning('backtrace','on');
-				warning('Difficulty creating installer directory');
-				error('Unable to make the Installer directory. Reason: %s with message ID: %s\n',error_message,message_ID);
-			elseif ~isempty(error_message)
-				warning('backtrace','on');
-				warning('The Installer directory was created, but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
-			end
-
-		end
-
-		st = dbstack;
-		sourceFileName = st(1).file;
-		fullSourcePath = fullfile(expectedDirectory,'Functions',sourceFileName);
-		if exist(fullSourcePath,'file')~=2
-			warning('backtrace','on');
-			warning('Difficulty finding installer file.');
-			error('Unable to find Installer file: \n\t%s\nfor copy into the Install folder. Exiting.',fullSourcePath);
-		end
-
-		destionationToCopy = fullfile(pwd,'Installer');
-
-		fprintf(1,'\tCopying function %s to Installer folder...', st(1).file)
-
-		[success_flag,error_message,message_ID] = copyfile(fullSourcePath,destionationToCopy,'f');
-
-		% Did it work?
-		if ~success_flag
-			warning('backtrace','on');
-			warning('Error encountered in copying into Installer directory.');
-			error('Unable to copy source: \n\t%s\nTo the Installer directory: \n\t%s\n. Reason: \n\t%s\nWith message ID:\n\t %s\n',fullSourcePath, destionationToCopy, error_message, message_ID);
-		elseif ~isempty(error_message)
-			warning('backtrace','on');
-			warning('The copy succeeded but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
-		else
-			fprintf(1,'Done.\n');
-		end
+	if ith_repo==1 && flag_debugToolsWasInstalled && ~flag_runningInsideDebugTools
+		fcn_INTERNAL_copyInstallerIntoRepo(root_directory_name, expectedDirectory);
 	end
 end
 
@@ -1051,7 +1312,7 @@ if ~exist(flag_varname,'var') || isempty(eval(flag_varname))
 		fcn_INTERNAL_addSubdirectoriesToPath(dependency_folder_name,dependency_subfolders);
 	else
 		% BELOW IS OLD METHOD THAT USED TO USE DebugTools
-		if strcmp(dependency_name(1:10),'DebugTools')
+		if startsWith(dependency_name,'DebugTools')
 			debugTools_function_folder = fullfile(root_directory_name, 'Utilities', dependency_name,'Functions');
 
 			% Move into the folder, run the function, and move back
@@ -1143,8 +1404,10 @@ clear global flag* FLAG*
 clear flag*
 clear path
 
-% Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+% Clear out any path directories under Utilities. The path's folders are
+% separated by pathsep: ';' on Windows but ':' on Mac and Linux, where
+% splitting on ';' found nothing to remove (W011, from VDCore)
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
 	utility_flag = strfind(path_dirs{ith_dir},utilities_dir);
@@ -1219,11 +1482,10 @@ flag_previousInstallFound = false;
 % Navigate to the Utilities directory
 utilitiesFolderSearch = fullfile(pwd,'Utilities');
 if exist(utilitiesFolderSearch,'dir')
-	dirCommand = fullfile(utilitiesFolderSearch,'DebugTools*.');
-	debugsInstalled = dir(dirCommand);
-
-	% Were any DebugTools installs found?
-	if ~isempty(debugsInstalled)
+	% Were any DebugTools installs found? (The old search pattern,
+	% 'DebugTools*.', needs a name ending in '.' on Mac and Linux, so it
+	% likely found nothing there)
+	if ~isempty(fcn_INTERNAL_findNewestReleaseFolder(utilitiesFolderSearch,'DebugTools'))
 		flag_previousInstallFound = true; % Mark flag that it was found
 	end
 end
@@ -1231,21 +1493,460 @@ end
 
 end % Ends fcn_INTERNAL_checkForPriorDebugInstall
 
+%% fcn_INTERNAL_findNewestReleaseFolder
+function newestName = fcn_INTERNAL_findNewestReleaseFolder(searchFolder, shortName)
+% Returns the name of the newest installed release of shortName inside
+% searchFolder (for example DebugTools_2026_12_03 inside Utilities), or ''
+% if there is none. "Newest" is decided by the date in the folder name,
+% not by alphabetical order: alphabetically, an old DebugTools_v2023_01_18
+% sorts AFTER DebugTools_2026_12_03, because 'v' comes after '2'. A letter
+% right after the date (DebugTools_2026_12_03b) counts as a later release
+% on the same day. A name with no date counts as the oldest.
+newestName = '';
+listing = dir(fullfile(searchFolder, cat(2, shortName, '_*')));
+listing = listing([listing.isdir]);
+if isempty(listing)
+	return
+end
+folderNames = {listing.name};
+sortKeys = cell(size(folderNames));
+for ith_name = 1:length(folderNames)
+	dateParts = regexp(folderNames{ith_name}, '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+	if isempty(dateParts)
+		sortKeys{ith_name} = '';
+	else
+		sortKeys{ith_name} = cat(2, dateParts{:}); % e.g. '20261203b'
+	end
+end
+[~, sortOrder] = sort(sortKeys);
+newestName = folderNames{sortOrder(end)};
+end % Ends fcn_INTERNAL_findNewestReleaseFolder
+
+%% fcn_INTERNAL_copyInstallerIntoRepo
+function fcn_INTERNAL_copyInstallerIntoRepo(root_directory_name, debugToolsInstallFolder)
+% Copies the installer of the DebugTools release in debugToolsInstallFolder
+% into <root_directory_name>\Installer, so the repo can install DebugTools
+% next time even before DebugTools is on the path. Not used inside the
+% DebugTools repo itself (W008).
+
+% Does the directory "Installer" exist?
+installler_folder_name = fullfile(root_directory_name,'Installer');
+if ~exist(installler_folder_name,'dir')
+	% If we are in here, the directory does not exist. So create it
+	% using mkdir
+	[success_flag,error_message,message_ID] = mkdir(root_directory_name,'Installer');
+
+	% Did it work?
+	if ~success_flag
+		warning('backtrace','on');
+		warning('Difficulty creating installer directory');
+		error('Unable to make the Installer directory. Reason: %s with message ID: %s\n',error_message,message_ID);
+	elseif ~isempty(error_message)
+		warning('backtrace','on');
+		warning('The Installer directory was created, but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
+	end
+end
+
+sourceFileName = 'fcn_DebugTools_autoInstallRepos.m';
+fullSourcePath = fullfile(debugToolsInstallFolder,'Functions',sourceFileName);
+if exist(fullSourcePath,'file')~=2
+	warning('backtrace','on');
+	warning('Difficulty finding installer file.');
+	error('Unable to find Installer file: \n\t%s\nfor copy into the Install folder. Exiting.',fullSourcePath);
+end
+
+fprintf(1,'\tCopying function %s to Installer folder...', sourceFileName)
+
+[success_flag,error_message,message_ID] = copyfile(fullSourcePath,installler_folder_name,'f');
+
+% Did it work?
+if ~success_flag
+	warning('backtrace','on');
+	warning('Error encountered in copying into Installer directory.');
+	error('Unable to copy source: \n\t%s\nTo the Installer directory: \n\t%s\n. Reason: \n\t%s\nWith message ID:\n\t %s\n',fullSourcePath, installler_folder_name, error_message, message_ID);
+elseif ~isempty(error_message)
+	warning('backtrace','on');
+	warning('The copy succeeded but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
+else
+	fprintf(1,'Done.\n');
+end
+end % Ends fcn_INTERNAL_copyInstallerIntoRepo
+
+%% fcn_INTERNAL_isReleaseNewer
+function flagIsNewer = fcn_INTERNAL_isReleaseNewer(candidateName, referenceName)
+% True if release candidateName is strictly newer than referenceName, by
+% the date in their names (the same rule as
+% fcn_INTERNAL_findNewestReleaseFolder: YYYY_MM_DD, then an optional
+% letter for a later release the same day). A name with no date is never
+% newer.
+candidateKey = fcn_INTERNAL_releaseKey(candidateName);
+referenceKey = fcn_INTERNAL_releaseKey(referenceName);
+if isempty(candidateKey) || strcmp(candidateKey, referenceKey)
+	flagIsNewer = false;
+	return
+end
+[~, sortOrder] = sort({referenceKey, candidateKey});
+flagIsNewer = (sortOrder(end)==2);
+end % Ends fcn_INTERNAL_isReleaseNewer
+
+%% fcn_INTERNAL_releaseKey
+function releaseKey = fcn_INTERNAL_releaseKey(releaseName)
+% '20261203b' for 'DebugTools_2026_12_03b'; '' if the name has no date
+dateParts = regexp(char(releaseName), '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+if isempty(dateParts)
+	releaseKey = '';
+else
+	releaseKey = cat(2, dateParts{:});
+end
+end % Ends fcn_INTERNAL_releaseKey
+
+%% fcn_INTERNAL_checkRateLimitGuard
+function [flag_useInstalledOnly, rateLimitMessage] = fcn_INTERNAL_checkRateLimitGuard(rateLimitThreshold)
+% W010 (D024, D025): asks GitHub how many API requests are left this hour
+% (asking is free). Fewer than rateLimitThreshold: returns true, so this
+% run uses only what is already installed, and a message saying what
+% happened, when to come back, and that it is not the user's fault.
+% A "force" lasts one run: the environment variable is cleared as soon as
+% it is read, so the next run is guarded again.
+flag_useInstalledOnly = false;
+rateLimitMessage = '';
+
+[remaining, resetTime, limit] = fcn_INTERNAL_queryGitHubRateLimit();
+
+forceText = getenv('MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT');
+setenv('MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT','');
+flag_force = ~isempty(forceText) && ~strcmp(strtrim(forceText),'0');
+
+if isnan(remaining)
+	% Q031: A. The count is unknown, which says nothing about the limit
+	fprintf(1,'\tNote: could not ask GitHub how many requests are left this hour; continuing as usual.\n');
+	return
+end
+if remaining >= rateLimitThreshold
+	return
+end
+
+minutesToReset = max(1, ceil(minutes(resetTime - datetime('now','TimeZone','local'))));
+rateLimitMessage = sprintf(['GitHub allows only %d requests per hour from each network address, and everyone ' ...
+	'on the same network shares them (a whole classroom, for example). Only %d are left right now. ' ...
+	'This is not caused by your code or by anything you did. To keep from using up the rest, ' ...
+	'this installer will not contact GitHub until %s (about %d minutes from now).'], ...
+	limit, remaining, char(resetTime,'HH:mm'), minutesToReset);
+
+saved = warning("query","backtrace");
+warning("off","backtrace");
+if flag_force
+	warning(['Only %d GitHub requests are left this hour, but MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT was set, ' ...
+		'so this run contacts GitHub anyway. The flag has now been cleared: the next run is guarded again.'], remaining);
+else
+	% The warning itself is given by the caller, which knows whether
+	% anything is installed to fall back on
+	flag_useInstalledOnly = true;
+end
+warning(saved);
+end % Ends fcn_INTERNAL_checkRateLimitGuard
+
+%% fcn_INTERNAL_forceHelpText
+function helpText = fcn_INTERNAL_forceHelpText
+% How an expert can contact GitHub anyway, for one run (D024, D025)
+helpText = sprintf(['(Only if you are sure, since it can use up the rest for everyone on this network: ' ...
+	'run  setenv(''MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT'',''1'')  and then run this again. ' ...
+	'It works for one run only.)']);
+end % Ends fcn_INTERNAL_forceHelpText
+
+%% fcn_INTERNAL_writeInstallMarker
+function fcn_INTERNAL_writeInstallMarker(releaseFolder, repoURL)
+% Writes installedFrom.txt into an installed release folder: one line, the
+% URL of the repo it came from. Offline (or near GitHub's limit) the
+% installer finds a repo's installed release by this file (W010, D026),
+% since a folder name such as PlotRoad_v2026_02_23 does not say which repo
+% URL it belongs to. Not rewritten when it already holds this URL.
+markerFile = fullfile(releaseFolder, 'installedFrom.txt');
+if isfile(markerFile) && strcmp(fcn_INTERNAL_normalizeRepoURL(fileread(markerFile)), fcn_INTERNAL_normalizeRepoURL(repoURL))
+	return
+end
+fileID = fopen(markerFile, 'w');
+if fileID < 0
+	% Not fatal: only offline runs need the file
+	fprintf(1,'\tNote: could not write %s\n', markerFile);
+	return
+end
+fprintf(fileID, '%s\n', strtrim(repoURL));
+fclose(fileID);
+end % Ends fcn_INTERNAL_writeInstallMarker
+
+%% fcn_INTERNAL_findInstalledReleaseByMarker
+function releaseName = fcn_INTERNAL_findInstalledReleaseByMarker(utilitiesFolder, repoURL)
+% The newest installed release (folder name) in utilitiesFolder whose
+% installedFrom.txt names repoURL; '' if none. Newest by the date in the
+% folder name (fcn_INTERNAL_releaseKey), not by alphabetical order.
+releaseName = '';
+listing = dir(utilitiesFolder);
+listing = listing([listing.isdir] & ~ismember({listing.name},{'.','..'}));
+wantedURL = fcn_INTERNAL_normalizeRepoURL(repoURL);
+matchNames = {};
+for ith_folder = 1:length(listing)
+	markerFile = fullfile(utilitiesFolder, listing(ith_folder).name, 'installedFrom.txt');
+	if isfile(markerFile) && strcmp(fcn_INTERNAL_normalizeRepoURL(fileread(markerFile)), wantedURL)
+		matchNames{end+1} = listing(ith_folder).name; %#ok<AGROW>
+	end
+end
+if isempty(matchNames)
+	return
+end
+sortKeys = cellfun(@fcn_INTERNAL_releaseKey, matchNames, 'UniformOutput', false);
+[~, sortOrder] = sort(sortKeys);
+releaseName = matchNames{sortOrder(end)};
+end % Ends fcn_INTERNAL_findInstalledReleaseByMarker
+
+%% fcn_INTERNAL_normalizeRepoURL
+function normalURL = fcn_INTERNAL_normalizeRepoURL(repoURL)
+% The same repo can be written several ways: http or https, a trailing
+% "/" or ".git", upper or lower case. This makes them compare equal.
+normalURL = lower(strtrim(char(repoURL)));
+normalURL = regexprep(normalURL, '^https?://(www\.)?', '');
+normalURL = regexprep(normalURL, '(\.git)?/*$', '');
+end % Ends fcn_INTERNAL_normalizeRepoURL
+
+%% fcn_INTERNAL_addListedDependencies
+function [urlList, subfolderList, parentOfRepo, depthOfRepo, visitedRepoKeys] = ...
+	fcn_INTERNAL_addListedDependencies(releaseFolder, ith_parent, urlList, subfolderList, parentOfRepo, depthOfRepo, visitedRepoKeys, maxDepth)
+% W012: reads the dependencies.json of the repo installed in releaseFolder
+% (item ith_parent of the list) and adds to the end of the list each repo
+% it names that is not on the list yet. DebugTools is never added: it is
+% always first. A chain deeper than maxDepth stops with the chain printed.
+% W017 (D043, Q060: A): a library with no list is named, but only when
+% debugging is on (MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = 1), for the
+% maintainer: until most libraries ship a list, it would be noise for
+% students. DebugTools itself (item 1) needs nothing and is skipped.
+if ith_parent > 1 && ~isfile(fullfile(releaseFolder, 'dependencies.json')) && ...
+		strcmp(strtrim(getenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG')), '1')
+	[~, folderName] = fileparts(releaseFolder);
+	fprintf(1,'\tDebug note: %s has no dependencies.json, so any libraries it needs are installed only if a repo lists them.\n', folderName);
+end
+dependencyList = fcn_INTERNAL_readDependencyList(releaseFolder);
+for ith_dependency = 1:length(dependencyList)
+	thisKey = fcn_INTERNAL_normalizeRepoURL(dependencyList(ith_dependency).URL);
+	if any(strcmp(visitedRepoKeys, thisKey)) || contains(thisKey, 'debugtools')
+		continue
+	end
+	% W017 (case C11): a library from outside the IVSG organization on
+	% GitHub is installed, with a note, since IVSG does not look after it
+	[owner, repoName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(dependencyList(ith_dependency).URL);
+	if ~strcmpi(owner, 'ivsg-psu')
+		[~, parentName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(urlList{ith_parent});
+		fprintf(1,'\tNote: %s (needed by %s) is not an IVSG repo (it is not under github.com/ivsg-psu). Use it with caution.\n', ...
+			repoName, parentName);
+	end
+	newDepth = depthOfRepo(ith_parent) + 1;
+	if newDepth > maxDepth
+		% Name every repo in the chain, from the top down
+		[~, chainNames] = fcn_INTERNAL_extractOwnerAndRepoFromURL(dependencyList(ith_dependency).URL);
+		chainNames = {chainNames};
+		ith_link = ith_parent;
+		while ith_link > 0
+			[~, linkName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(urlList{ith_link});
+			chainNames = [{linkName}, chainNames]; %#ok<AGROW>
+			ith_link = parentOfRepo(ith_link);
+		end
+		error('fcn_DebugTools_autoInstallRepos:tooDeep', ...
+			['Libraries needing other libraries go more than %d deep, which most likely means a mistake in a ' ...
+			'dependencies.json file. The chain:\n    %s'], maxDepth, strjoin(chainNames, ' -> '));
+	end
+	urlList{end+1,1}       = dependencyList(ith_dependency).URL; %#ok<AGROW>
+	subfolderList{end+1,1} = dependencyList(ith_dependency).Subfolders; %#ok<AGROW>
+	parentOfRepo(end+1,1)  = ith_parent; %#ok<AGROW>
+	depthOfRepo(end+1,1)   = newDepth; %#ok<AGROW>
+	visitedRepoKeys{end+1,1} = thisKey; %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_addListedDependencies
+
+%% fcn_INTERNAL_repoNotFoundText
+function messageText = fcn_INTERNAL_repoNotFoundText(repoURL, neededByText, originalMessage)
+% The error text when GitHub gives no release for a repo on the list
+% (W017, case C12): which repo, who needs it, the likely causes, and what
+% GitHub said
+messageText = sprintf(['GitHub gave no release for %s%s.\n' ...
+	'Likely causes: the address is misspelled; the repo has no release yet; or the repo is private. ' ...
+	'Every library an IVSG repo needs must be a public repo with at least one release, ' ...
+	'since students install it without a GitHub login.\n' ...
+	'What GitHub said: %s'], repoURL, neededByText, strtrim(originalMessage));
+end % Ends fcn_INTERNAL_repoNotFoundText
+
+%% fcn_INTERNAL_neededByText
+function neededByText = fcn_INTERNAL_neededByText(urlList, parentOfRepo, ith_repo)
+% ' (needed by <repo>)' for a repo added from another repo's
+% dependencies.json; '' for a repo this repo asked for itself (W012)
+neededByText = '';
+if parentOfRepo(ith_repo) > 0
+	[~, parentName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(urlList{parentOfRepo(ith_repo)});
+	neededByText = sprintf(' (needed by %s)', parentName);
+end
+end % Ends fcn_INTERNAL_neededByText
+
+%% fcn_INTERNAL_findThisRepoURL
+function repoURL = fcn_INTERNAL_findThisRepoURL(rootFolder)
+% The GitHub address of the repo in rootFolder, read from its git settings
+% (.git/config, remote "origin"); '' when there is none, for example in a
+% folder unzipped from a release (W012)
+repoURL = '';
+configFile = fullfile(rootFolder, '.git', 'config');
+if ~isfile(configFile)
+	return
+end
+urlTokens = regexp(fileread(configFile), '\[remote "origin"\][^\[]*?url\s*=\s*(\S+)', 'tokens', 'once');
+if ~isempty(urlTokens)
+	repoURL = urlTokens{1};
+end
+end % Ends fcn_INTERNAL_findThisRepoURL
+
+%% fcn_INTERNAL_readDependencyList
+function dependencyList = fcn_INTERNAL_readDependencyList(repoFolder)
+% Reads <repoFolder>/dependencies.json (W012, D031). Returns a struct array
+% (one row per repo needed) with fields Name, URL, Subfolders and Prefix.
+% No file: an empty list (releases made before W012 have none).
+% fcn_DebugTools_autoInstallRepos has a copy of this function: change both.
+dependencyList = reshape(struct('Name',{},'URL',{},'Subfolders',{},'Prefix',{}), 0, 1);
+listFile = fullfile(repoFolder, 'dependencies.json');
+if ~isfile(listFile)
+	return
+end
+listText = fileread(listFile);
+% A byte-order mark (Windows Notepad may add one) is not part of the list
+if startsWith(listText, char(65279))
+	listText = listText(2:end);
+elseif startsWith(listText, char([239 187 191]))
+	listText = listText(4:end);
+end
+% An empty file, or one of only spaces, lists nothing (W017, case C2)
+if all(isspace(listText))
+	return
+end
+try
+	rawList = jsondecode(listText);
+catch ME
+	error('fcn_DebugTools_readDependencyList:badFile', 'Could not read the dependency list %s: %s', listFile, ME.message);
+end
+if isempty(rawList)
+	return
+end
+% Entries with the same fields come back as a struct array, entries with
+% different fields (for example, only some with "Prefix") as a cell array
+if isstruct(rawList)
+	rawList = num2cell(rawList);
+elseif ~iscell(rawList)
+	error('fcn_DebugTools_readDependencyList:badFile', ...
+		'The dependency list %s must be a list, [...], of entries like {"Name": ..., "URL": ..., "Subfolders": [...]}.', listFile);
+end
+for ith_entry = 1:numel(rawList)
+	thisEntry = rawList{ith_entry};
+	if ~isstruct(thisEntry) || ~all(isfield(thisEntry, {'Name','URL','Subfolders'}))
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s needs the fields "Name", "URL" and "Subfolders".', ith_entry, listFile);
+	end
+	subfolders = thisEntry.Subfolders;
+	if ischar(subfolders)
+		subfolders = {subfolders};
+	elseif isempty(subfolders)
+		subfolders = {};
+	end
+	if ~ischar(thisEntry.Name) || ~ischar(thisEntry.URL) || ~iscellstr(subfolders)
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s: "Name" and "URL" must be text, and "Subfolders" a list of folder names.', ith_entry, listFile);
+	end
+	% Each subfolder must be a plain folder name inside the library, so a
+	% list can never put a folder outside it on the path (W017, case C5)
+	isNotPlain = cellfun(@(name) isempty(name) || any(ismember(name, '/\:')) || ...
+		strcmp(name, '.') || strcmp(name, '..'), subfolders);
+	if any(isNotPlain)
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s: "Subfolders" must be plain folder names, with no slashes, drive letters, "." or "..": %s', ...
+			ith_entry, listFile, strjoin(subfolders(isNotPlain), ', '));
+	end
+	prefix = thisEntry.Name;
+	if isfield(thisEntry, 'Prefix') && ischar(thisEntry.Prefix) && ~isempty(thisEntry.Prefix)
+		prefix = thisEntry.Prefix;
+	end
+	dependencyList(ith_entry,1) = struct('Name', thisEntry.Name, 'URL', thisEntry.URL, ...
+		'Subfolders', {reshape(subfolders, 1, [])}, 'Prefix', prefix);
+end
+% One Name must mean one repo: the same Name with two different URLs stops,
+% naming both (W017, case C8). The same repo listed twice is left for the
+% installer, which uses it once. URLs are compared as the installer does:
+% http or https, "www.", a trailing "/" or ".git" and case do not matter.
+simpleURLs = regexprep(lower(strtrim({dependencyList.URL})), '^https?://(www\.)?', '');
+simpleURLs = regexprep(simpleURLs, '(\.git)?/*$', '');
+for ith_entry = 1:numel(dependencyList)
+	sameName = strcmp({dependencyList.Name}, dependencyList(ith_entry).Name);
+	otherURL = find(sameName & ~strcmp(simpleURLs, simpleURLs{ith_entry}), 1);
+	if ~isempty(otherURL)
+		error('fcn_DebugTools_readDependencyList:nameConflict', ...
+			'The dependency list %s gives the Name "%s" to two different repos: %s and %s', ...
+			listFile, dependencyList(ith_entry).Name, dependencyList(ith_entry).URL, dependencyList(otherURL).URL);
+	end
+end
+end % Ends fcn_INTERNAL_readDependencyList
+
+%% fcn_INTERNAL_queryGitHubRateLimit
+function [remaining, resetTime, limit] = fcn_INTERNAL_queryGitHubRateLimit()
+% A copy of the main code of fcn_DebugTools_queryGitHubRateLimit (keep
+% them the same; TEST 20008 of the installer's test script checks). How
+% many GitHub API requests are left this hour for this network address;
+% asking does not use one up. NaN/NaT when GitHub cannot be asked.
+
+% Unknown until GitHub answers
+remaining = NaN;
+resetTime = NaT;
+limit = NaN;
+
+% Tests can fake the count, so that the near-the-limit cases can be
+% checked without using up real requests
+fakeRemaining = getenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING');
+if ~isempty(fakeRemaining)
+	remaining = str2double(fakeRemaining);
+	limit = 60;
+	resetTime = datetime('now','TimeZone','local') + minutes(30);
+else
+	try
+		% "Connection: close": a new connection every time (B002)
+		options = weboptions('Timeout', 10, 'HeaderFields', {'Connection','close'});
+		rateStruct = webread('https://api.github.com/rate_limit', options);
+		remaining = double(rateStruct.resources.core.remaining);
+		limit = double(rateStruct.resources.core.limit);
+		% GitHub gives the reset time in seconds since 1970 (UTC)
+		resetTime = datetime(double(rateStruct.resources.core.reset), 'ConvertFrom', 'posixtime', 'TimeZone', 'UTC');
+		resetTime.TimeZone = 'local';
+	catch
+		% No answer: the outputs stay unknown (NaN, NaT)
+	end
+end
+end % Ends fcn_INTERNAL_queryGitHubRateLimit
+
+%% fcn_INTERNAL_clearHandOffFlag
+function fcn_INTERNAL_clearHandOffFlag
+% Ends a hand-off: lets later calls hand off again
+global FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING %#ok<GVMIS> (see "Hand off" in the main function)
+FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING = [];
+end % Ends fcn_INTERNAL_clearHandOffFlag
+
 
 %% fcn_INTERNAL_isThisComputerOnline
 function [isOnline] = fcn_INTERNAL_isThisComputerOnline(varargin)
 
 % fcn_INTERNAL_isThisComputerOnline
-% returns true if this computer is online, false if not. It does 3 layers of tests:
-%  * Checks using java "isreachable" command to the URL.
-%  * If this does not work, checks using the "webread" command with a
-%    secure "https:\\" prefix
-%  * If this does not work, checks using the "webread" command with a
-%    unsecure "http:\\" prefix
-%  * If this does not work, checks using a system-level "ping" command to
-%    '8.8.8.8', which is the Google Public DNS (Domain Name Server) 
-% If all these fail, it marks the computer as being offline. If any pass,
-% it markes the computer as being online.
+% returns true if this computer is online, false if not. An INTERNAL copy
+% of fcn_DebugTools_isThisComputerOnline (first output only), kept here
+% because the installer runs before DebugTools is on the path. It tries
+% these checks in order and stops at the first one that finds the
+% internet:
+%  * the "webread" command with a secure "https://" prefix;
+%  * the "webread" command with an unsecure "http://" prefix;
+%  * one system-level "ping" to '8.8.8.8', the Google Public DNS server,
+%    with this operating system's own ping command, counted only for a
+%    real reply (fcn_INTERNAL_isOnlineByPing).
+% If all these fail, it marks the computer as being offline.
+% The Java "isReachable" check is also run and printed, but it does NOT
+% decide: it can say "reachable" with no network.
 %
 % FORMAT:
 %
@@ -1257,8 +1958,8 @@ function [isOnline] = fcn_INTERNAL_isThisComputerOnline(varargin)
 %
 %      (OPTIONAL INPUTS)
 %
-%      url: if given as a string, the URL to use for testing. Default is
-%      'https://github.com'.
+%      url: if given as a string, the URL to use for testing, without
+%      "https://". Default is 'google.com'.
 %
 %      timeout: the timeout in milliseconds to use. Default is 1000 ms.
 %
@@ -1300,6 +2001,17 @@ function [isOnline] = fcn_INTERNAL_isThisComputerOnline(varargin)
 %   % - Webread with secure URL
 %   % - Webread with unsecure URL
 %   % - Ping to googles DNS
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_INTERNAL_isThisComputerOnline
+%   * BUG FIX (VDCore W068; same fix as fcn_DebugTools_isThisComputerOnline,
+%   % 2026_12_02): offline Macs were always called online. The ping
+%   % check ran the Windows command on every system; it is now
+%   % fcn_INTERNAL_isOnlineByPing (each system's own command, online
+%   % only for a real reply).
+%   * Java isReachable no longer decides (it can report reachable with
+%   % no network); it is still run and printed.
+%   * The printout says which check decided.
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -1410,26 +2122,33 @@ end
 
 % Initialize variables
 isOnline = false;
-isOnline_JavaIsReachable = -1; %#ok<NASGU>
+isOnline_JavaIsReachable = -1;
 isOnline_webreadSecure = -1;
 isOnline_webreadUnsecure = -1;
 isOnline_ping = -1;
+pingCommand = '';
+decidedBy = 'none';
 
-
+% Java isReachable: run and REPORTED, but it does not decide. It can say
+% "reachable" with no network: without administrator rights it tries a
+% TCP connection on port 7, and a refused connection counts as reachable
+% (OpenJDK bug JDK-5067312). Same as fcn_DebugTools_isThisComputerOnline.
 try
 	addr = java.net.InetAddress.getByName(url);
-	isOnline_JavaIsReachable = addr.isReachable(timeout); % timeout ms
+	isOnline_JavaIsReachable = double(addr.isReachable(timeout)); % timeout ms
 catch
-	isOnline_JavaIsReachable = false;
+	isOnline_JavaIsReachable = 0;
 end
 
-isOnline = isOnline || isOnline_JavaIsReachable;
-
-% Check again, using webread secure
+% Check using webread secure: a real web page must come back
 if ~isOnline
 	try
 
-		options = weboptions('Timeout', timeout);
+		% weboptions counts its Timeout in SECONDS; timeout is in
+		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
+		% "Connection: close": a new connection every time (B002: a reused
+		% connection, dead after the network dropped, waited ~20 s)
+		options = weboptions('Timeout', timeout/1000, 'HeaderFields', {'Connection','close'});
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'https://',url), options);
@@ -1443,6 +2162,9 @@ if ~isOnline
 	end
 	
 	isOnline = isOnline || isOnline_webreadSecure;
+	if isOnline
+		decidedBy = 'WebreadSecure';
+	end
 
 end
 
@@ -1451,7 +2173,11 @@ end
 if ~isOnline
 	try
 
-		options = weboptions('Timeout', timeout);
+		% weboptions counts its Timeout in SECONDS; timeout is in
+		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
+		% "Connection: close": a new connection every time (B002: a reused
+		% connection, dead after the network dropped, waited ~20 s)
+		options = weboptions('Timeout', timeout/1000, 'HeaderFields', {'Connection','close'});
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'http://',url), options);
@@ -1465,28 +2191,33 @@ if ~isOnline
 	end
 
 	isOnline = isOnline || isOnline_webreadUnsecure;
-
-end
-
-
-% Check again, using system-level ping - this could work if the browser is
-% not available
-if ~isOnline
-	try
-		systemCommand = sprintf('ping -n 1 -w %d %s', timeout, '8.8.8.8');
-		[pingStatus, pingOutput] = system(systemCommand);
-		if pingStatus==1
-			isOnline_ping = false;
-		else
-			isOnline_ping = ~contains(pingOutput,'Request timed out');
-		end
-	catch
-		isOnline_ping = false;
+	if isOnline
+		decidedBy = 'WebreadUnsecure';
 	end
 
-	isOnline = isOnline || isOnline_ping;
+end
+
+
+% Check again, using one system-level ping to Google's DNS server - this
+% could work if the web is blocked. Each operating system's own ping
+% command, counted only for a real reply (the old Windows-only command
+% called every offline Mac "online"; VDCore W068).
+if ~isOnline
+	try
+		[isOnline_ping, pingCommand] = fcn_INTERNAL_isOnlineByPing('8.8.8.8', timeout);
+		isOnline_ping = double(isOnline_ping);
+	catch
+		isOnline_ping = 0;
+	end
+
+	isOnline = isOnline || (isOnline_ping==1);
+	if isOnline
+		decidedBy = 'Ping';
+	end
 
 end
+
+isOnline = logical(isOnline);
 
 
 %% Plot the results (for debugging)?
@@ -1504,11 +2235,15 @@ if flag_do_plots
 
     % Print results
 	fprintf(1,'Test results for online verification: \n');
-	fprintf(1,'\t isReachable method (Java) - online?: \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_JavaIsReachable));
+	fprintf(1,'\t isReachable method (Java, reported only) - online?: \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_JavaIsReachable));
 	fprintf(1,'\t webread secure method - online?:     \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_webreadSecure));
 	fprintf(1,'\t webread unsecure method - online?:   \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_webreadUnsecure));
 	fprintf(1,'\t ping method - online?:               \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_ping));
-	fprintf(1,'Overall, is computer online?: \t\t\t%s\n',    fcn_INTERNAL_printOnlineStatus(isOnline));
+	if ~isempty(pingCommand)
+		fprintf(1,'\t ping command used: %s\n', pingCommand);
+	end
+	fprintf(1,'Overall, is computer online?: \t\t\t%s (decided by: %s)\n', ...
+		fcn_INTERNAL_printOnlineStatus(isOnline), decidedBy);
 
 end
 
@@ -1545,6 +2280,50 @@ else
 	error('Unknown status encountered: %.0d',status);
 end
 end % Ends fcn_INTERNAL_printOnlineStatus (used in isThisComputerOnline)
+
+
+%% fcn_INTERNAL_isOnlineByPing
+function [isOnline, pingCommand, pingOutput] = fcn_INTERNAL_isOnlineByPing(address, timeoutMs)
+% Sends ONE ping with the operating system's own ping command and says
+% whether a real reply came back. A short INTERNAL copy of
+% fcn_DebugTools_isOnlineByPing (positional inputs, no options), kept here
+% because the installer runs before DebugTools is on the path. A fix to
+% one must be copied to the other.
+% The ping commands differ by system (Windows: -n count, -w wait in ms;
+% macOS: -c count, -t timeout in s; Linux: -c count, -W wait in s). The
+% rule is the same on every system: ONLINE only when ping exits with 0,
+% and on Windows only when the output also holds "TTL=" (Windows ping can
+% exit with 0 for "Destination host unreachable").
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - First write, from fcn_DebugTools_isOnlineByPing (2026_12_02)
+
+timeoutSeconds = max(1, ceil(timeoutMs/1000));
+if ispc
+	% -n count, -w wait for the reply in milliseconds
+	pingCommand = sprintf('ping -n 1 -w %d %s', round(timeoutMs), address);
+elseif ismac
+	% -c count, -t whole run time in seconds (macOS has no -w)
+	pingCommand = sprintf('ping -c 1 -t %d %s', timeoutSeconds, address);
+else
+	% -c count, -W wait for the reply in seconds (Linux)
+	pingCommand = sprintf('ping -c 1 -W %d %s', timeoutSeconds, address);
+end
+
+try
+	[pingStatus, pingOutput] = system(pingCommand);
+catch
+	pingStatus = -1;
+	pingOutput = '';
+end
+
+% Online only for a real reply: exit status 0 on every system; on
+% Windows also a reply line with "TTL=" (printed in every language)
+isOnline = (pingStatus==0);
+if ispc
+	isOnline = isOnline && contains(pingOutput, 'TTL=', 'IgnoreCase', true);
+end
+end % Ends fcn_INTERNAL_isOnlineByPing (used in isThisComputerOnline)
 
 
 
@@ -1726,17 +2505,25 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
 
-% Construct the API URL for the latest release
-apiUrl = sprintf('https://api.github.com/repos/%s/%s/releases/latest', owner, repo);
+% W005: first read the tag from the releases web page, which uses no API
+% request. Only if that gives nothing, ask GitHub's REST API, which allows
+% just 60 requests per hour per network address (a classroom shares one).
+latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo);
 
-% Make the web request
-try
-    latestReleaseStruct = webread(apiUrl);
-catch ME
-    warning('backtrace','on');
-    warning('Unable to find API url link - throwing error')
-    error('Error fetching release information for: \n\tOwner: %s\n\tRepo: %s\n\t Error message: %s\n', owner, repo, ME.message);
-    return;
+if isempty(latestReleaseStruct)
+    % Construct the API URL for the latest release
+    apiUrl = sprintf('https://api.github.com/repos/%s/%s/releases/latest', owner, repo);
+
+    % Make the web request
+    try
+        latestReleaseStruct = webread(apiUrl);
+    catch ME
+        warning('backtrace','on');
+        warning('Unable to find API url link - throwing error')
+        error('Error fetching release information for: \n\tOwner: %s\n\tRepo: %s\n\t Error message: %s\n', owner, repo, ME.message);
+        return;
+    end
+    latestReleaseStruct.Source = 'api';
 end
 
 
@@ -1773,6 +2560,10 @@ if flag_do_plots
         disp('Release Notes:');
         disp(latestReleaseStruct.body);
     end
+
+    if isfield(latestReleaseStruct, 'Source')
+        disp(['Found by: ', latestReleaseStruct.Source]);
+    end
 end % Ends the flag_do_plot if statement
 
 if flag_do_debug
@@ -1781,6 +2572,46 @@ end
 
 
 end % Ends the function fcn_INTERNAL_findLatestGitHubRelease
+
+%% fcn_INTERNAL_tagFromReleasesPage
+function latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo)
+% Reads the newest release's tag from the web page
+% https://github.com/<owner>/<repo>/releases/latest, which redirects to
+% .../releases/tag/<tag>. The redirect is asked for but not followed: only
+% its Location header is read. This is a web page, not GitHub's REST API,
+% so it does not count against the API's 60 requests per hour per network
+% address (W005; tested 2026-12-03: 4 lookups, count unchanged).
+% Returns [] when the page gives no tag (no release yet, no such repo, no
+% network, or GitHub changes the page), so the caller can ask the API.
+% (Copied from fcn_DebugTools_findLatestGitHubRelease; keep them the same.)
+latestReleaseStruct = [];
+pageURL = sprintf('https://github.com/%s/%s/releases/latest', owner, repo);
+% "Connection: close" asks for a new connection every time (see B002 in
+% fcn_DebugTools_isThisComputerOnline: a reused dead one can wait ~20 s)
+request = matlab.net.http.RequestMessage('GET', ...
+    matlab.net.http.HeaderField('Connection','close'));
+options = matlab.net.http.HTTPOptions('MaxRedirects', 0, 'ConnectTimeout', 10);
+try
+    response = send(request, matlab.net.URI(pageURL), options);
+catch
+    return
+end
+locationField = getFields(response, 'Location');
+if isempty(locationField)
+    return
+end
+location = char(locationField(1).Value);
+marker = '/releases/tag/';
+markerIndex = strfind(location, marker);
+if isempty(markerIndex)
+    return
+end
+tagName = location(markerIndex(end)+length(marker):end);
+if isempty(tagName)
+    return
+end
+latestReleaseStruct = struct('tag_name', tagName, 'html_url', location, 'Source', 'redirect');
+end % Ends fcn_INTERNAL_tagFromReleasesPage
 
 
 %% fcn_INTERNAL_addSubdirectoriesToPath

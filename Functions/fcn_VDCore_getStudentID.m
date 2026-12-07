@@ -46,6 +46,20 @@ function thisStudentID = fcn_VDCore_getStudentID(varargin)
 %   % * Changed the default submission to submit and quit
 %   % * Removed help call, which was causing bugs
 %   % * Goal is to avoid menu confusion
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VDCore_getStudentID
+%   % * Checks the install first (fcn_VDCore_checkInstall), so every
+%   %   assignment that asks for the student ID stops with a clear message
+%   %   before any question if a library is old, doubled or missing
+%   %   (W082, Q112 A)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VDCore_getStudentID
+%   % * The ID is taken from the menu's returned answers, and from the
+%   %   saved Data file only if those are empty. DebugTools 2026_12_06's
+%   %   menu saves no Data file in a scripted test run, so the ID was
+%   %   "not found" there (VDCore W086). Students see no change.
 
 % TO-DO:
 % 
@@ -161,6 +175,11 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% Every assignment asks for the student ID first, so the install is
+% checked here: an old, doubled or missing library stops the assignment
+% now, with the fix, instead of crashing a question later (W082)
+fcn_VDCore_checkInstall;
+
 if ~exist('thisStudentID','var')
 	thisName = 'Week00_StudentID';
 
@@ -212,12 +231,17 @@ if ~exist('thisStudentID','var')
 	selections(numQuestions).isAllowableMenuOption = true;
 
 	% Enter menu loop
-	fcn_DebugTools_menuManageSelections(selections, (1));
+	menuAnswers = fcn_DebugTools_menuManageSelections(selections, (1));
 
 
-	%%% Grab the seed
+	%%% Grab the seed: from the menu's own answers first (W086: since
+	%%% DebugTools 2026_12_06 a scripted test run saves no Data file), else
+	%%% from the file the menu saved
 	studentIDFile = fullfile(pwd,'Data','answersSoFar_Week00_StudentID.mat');
-	if exist(studentIDFile,'file')==2
+	if iscell(menuAnswers) && ~isempty(menuAnswers) && ~isempty(menuAnswers{1}) ...
+			&& ~isnan(str2double(menuAnswers{1}))
+		thisStudentID = str2double(menuAnswers{1});
+	elseif exist(studentIDFile,'file')==2
 		variableInfo = whos('-file',studentIDFile);
 		variableNames = {variableInfo.name};
 		if ~any(strcmp(variableNames,'answers'))
