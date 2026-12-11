@@ -140,6 +140,21 @@
 %   % * Quiz mode runs Week10_Quiz26_MagicTireModel,
 %   %   % Week10_Quiz27_FrictionSimilarity and Week10_Quiz28_LuGreModel
 %   %   % after Quiz25 (W018, D136)
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_2026Fall
+%   % * Quiz mode runs Week10_Quiz29_LuGreModel (renamed from Quiz28 so
+%   %   % quiz numbers match lesson numbers; Q192 B)
+%   % * Quiz mode runs Week11_Quiz30_EngineModels after Quiz29 (W018)
+%   % * Run order switched back from exam mode to quiz mode (if 1==1),
+%   %   % so quizzes run after Exam 2
+%   % * Quiz mode runs Week11_Quiz31_WeightTransfer after Quiz30 (W018)
+%   % * Quiz mode runs Week12_Quiz32_BrakingStability after Quiz31
+%   %   % (W018, 2026-12-11)
+%   % * Quiz mode runs Week13_Quiz33_AntiLockBraking after Quiz32
+%   %   % (W018, 2026-12-11)
+%   % * Exam mode prints a red "EXAM MODE" line, so a switch left in
+%   %   % exam mode after an exam is seen at the next run (W115)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -323,7 +338,7 @@ fprintf(1,'Checking which scripts need to run:\n');
 fprintf(1,'Optional test, listed as done           : ');
 fcn_DebugTools_cprintf('Blue',' script_Week00_Testing_Internet \n');
 
-if 1==0
+if 1==1
 	% Run Week01_Quiz01_Intro?
 	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week01_Quiz01_Intro',false);
 
@@ -411,12 +426,29 @@ if 1==0
 	% Run Week10_Quiz27_FrictionSimilarity?
     scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz27_FrictionSimilarity',true);
 
-	% Run Week10_Quiz28_LuGreModel?
-    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz28_LuGreModel',true);
+	% Run Week10_Quiz29_LuGreModel? (was Quiz28 until 2026-12-10)
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Quiz29_LuGreModel',true);
+
+	% Run Week11_Quiz30_EngineModels?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week11_Quiz30_EngineModels',true);
+
+	% Run Week11_Quiz31_WeightTransfer?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week11_Quiz31_WeightTransfer',true);
+
+	% Run Week12_Quiz32_BrakingStability?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week12_Quiz32_BrakingStability',true);
+
+	% Run Week13_Quiz33_AntiLockBraking?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week13_Quiz33_AntiLockBraking',true);
 
 else
 	% This section only for exams: change the "if 1==1" above to "if 1==0"
 	% to skip the quizzes and go straight to the exam.
+
+	% Say plainly that the demo is in exam mode, so a switch left in exam
+	% mode after an exam is seen at the next run (W115; it was missed
+	% after Exam 2).
+	fcn_DebugTools_cprintf('Red','\nEXAM MODE: this demo runs only the exam; quizzes and homework are skipped.\n');
 
 	% % Run Week06_EXAM1? (Quiz 14)
 	% scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week06_EXAM1',true);

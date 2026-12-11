@@ -1,8 +1,9 @@
 function fcn_DebugTools_autoInstallRepos(...
 	dependencyURLs, dependencySubfolders, varargin)
-%% FCN_DEBUGTOOLS_AUTOINSTALLREPOS - MATLAB package installer from URL
+%% fcn_DebugTools_autoInstallRepos
+% MATLAB package installer from URL
 %
-% FCN_DEBUGTOOLS_AUTOINSTALLREPOS automatically installs GitHub repos. Each
+% fcn_DebugTools_autoInstallRepos automatically installs GitHub repos. Each
 % repo is specified by a URL pointing to the GitHub site.
 %
 % For each repo, GitHub is queried to determine the latest version of that
@@ -108,6 +109,8 @@ function fcn_DebugTools_autoInstallRepos(...
 %
 % This function was written on 2023_01_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -278,6 +281,46 @@ function fcn_DebugTools_autoInstallRepos(...
 %   %   % who needs it, and the likely causes (misspelled, no release yet,
 %   %   % or private: IVSG libraries must be public repos)
 %   % * thisInstallerRelease set to DebugTools_2026_12_06 for the release
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_07 for the release
+%   %   % (no other change to the installer in this release)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_07b for the release
+%   %   % (no other change to the installer in this release; its zip no
+%   %   % longer carries Claude's working files, W021)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_08 for the release
+%   %   % (no other change to the installer in this release)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W027 a)
+%   % * Four internal functions now close with the template's comment,
+%   %   % "end % Ends fcn_INTERNAL_<name>": installDependencies,
+%   %   % isThisComputerOnline, findLatestGitHubRelease,
+%   %   % addSubdirectoriesToPath. Comments only; no change to the code.
+%   % * thisInstallerRelease set to DebugTools_2026_12_08b for the release
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_08c for the release
+%   %   % of W026 C and W044 (checkInputsToFunctions). No other change
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W042)
+%   % * Header: the title line names the file exactly (it was in capital
+%   %   % letters), and the "IVSG template: function v1.0" line is added.
+%   %   % No change to the code
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_09 for the release
+%   %   % of B020, W042 and W043. No other change
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -447,7 +490,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_06';
+thisInstallerRelease = 'DebugTools_2026_12_09';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the
@@ -1371,7 +1414,7 @@ if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
 
-end % Ends function fcn_INTERNAL_installDependencies
+end % Ends fcn_INTERNAL_installDependencies
 
 
 %% fcn_INTERNAL_confirmDebugToolsIsFirstOnInstallList
@@ -2251,7 +2294,7 @@ if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
 
-end % Ends isThisComputerOnline function
+end % Ends fcn_INTERNAL_isThisComputerOnline
 
 
 
@@ -2571,7 +2614,7 @@ if flag_do_debug
 end
 
 
-end % Ends the function fcn_INTERNAL_findLatestGitHubRelease
+end % Ends fcn_INTERNAL_findLatestGitHubRelease
 
 %% fcn_INTERNAL_tagFromReleasesPage
 function latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo)
@@ -2808,5 +2851,5 @@ if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file); 
 end
 
-end % Ends the function fcn_INTERNAL_addSubdirectoriesToPath
+end % Ends fcn_INTERNAL_addSubdirectoriesToPath
 
