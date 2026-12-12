@@ -161,6 +161,7 @@
 %   %   % (W018, 2026-12-12)
 %   % * The path clean-up is now DebugTools' own, with a one-line report
 %   %   % (2026-12-12)
+%   % * Quiz mode runs Week15_QuizItDepends after Quiz34 (W123, 2026-12-12)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -456,6 +457,9 @@ if 1==1
 
 	% Run Week13_Quiz34_SuspensionKinematics?
     scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week13_Quiz34_SuspensionKinematics',true);
+
+	% Run Week15_QuizItDepends?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week15_QuizItDepends',true);
 
 	% Run Week15_FinalProject? (keep this one last: new quizzes go above it,
 	% so that an unfinished project never holds up a quiz)
