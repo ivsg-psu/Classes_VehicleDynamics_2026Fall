@@ -155,6 +155,8 @@
 %   %   % (W018, 2026-12-11)
 %   % * Exam mode prints a red "EXAM MODE" line, so a switch left in
 %   %   % exam mode after an exam is seen at the next run (W115)
+%   % * Quiz mode runs Week15_FinalProject last, after every quiz
+%   %   % (W121, 2026-12-11)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -440,6 +442,10 @@ if 1==1
 
 	% Run Week13_Quiz33_AntiLockBraking?
     scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week13_Quiz33_AntiLockBraking',true);
+
+	% Run Week15_FinalProject? (keep this one last: new quizzes go above it,
+	% so that an unfinished project never holds up a quiz)
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week15_FinalProject',true);
 
 else
 	% This section only for exams: change the "if 1==1" above to "if 1==0"
