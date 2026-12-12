@@ -157,6 +157,8 @@
 %   %   % exam mode after an exam is seen at the next run (W115)
 %   % * Quiz mode runs Week15_FinalProject last, after every quiz
 %   %   % (W121, 2026-12-11)
+%   % * Quiz mode runs Week13_Quiz34_SuspensionKinematics after Quiz33
+%   %   % (W018, 2026-12-12)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -442,6 +444,9 @@ if 1==1
 
 	% Run Week13_Quiz33_AntiLockBraking?
     scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week13_Quiz33_AntiLockBraking',true);
+
+	% Run Week13_Quiz34_SuspensionKinematics?
+    scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week13_Quiz34_SuspensionKinematics',true);
 
 	% Run Week15_FinalProject? (keep this one last: new quizzes go above it,
 	% so that an unfinished project never holds up a quiz)
