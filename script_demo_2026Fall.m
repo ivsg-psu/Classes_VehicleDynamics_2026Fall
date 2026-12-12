@@ -159,6 +159,8 @@
 %   %   % (W121, 2026-12-11)
 %   % * Quiz mode runs Week13_Quiz34_SuspensionKinematics after Quiz33
 %   %   % (W018, 2026-12-12)
+%   % * The path clean-up is now DebugTools' own, with a one-line report
+%   %   % (2026-12-12)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -297,12 +299,19 @@ end
 %% Clean the MATLAB path (W088, D131)
 % MATLAB keeps, for the whole session, every folder other projects put on
 % the path; a same-named function there could run instead of this course's.
-% This takes off the path, for this session only, other copies of the
-% course's libraries and any folder holding functions named like the
-% course's, and prints what it removed. MATLAB's own folders are never
-% touched and the path is never saved.
-if exist('fcn_VDCore_cleanPath','file')
-	fcn_VDCore_cleanPath;
+% This takes off the path, for this session only, every folder of another
+% repo and any folder holding functions named like the course's, and says
+% so. MATLAB's own folders are never touched and the path is never saved.
+% How much is printed: Report="oneLine" (one line), "summary" (three
+% lines, with the reasons), "everyFolder" or "none".
+try
+	fcn_DebugTools_cleanPath(Report="oneLine");
+catch
+	% A DebugTools older than 2026_12_12 has no Report option (a computer
+	% that was offline at the install): use the course's own clean-up
+	removedFolders = fcn_VDCore_cleanPath(FlagVerbose=false);
+	fprintf(1,'Path clean-up: %d folders taken off. Restarting MATLAB restores the usual path.\n', numel(removedFolders));
+	clear removedFolders
 end
 
 
