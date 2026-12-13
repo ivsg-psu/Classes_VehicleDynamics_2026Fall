@@ -15,7 +15,8 @@ function [stampText, stampInfo] = fcn_VDCore_codeStamp(assignmentName, options)
 %     the same, byte for byte. Any rebuilt .p gives a new code ID. (File
 %     dates are not used: copying and git change them when the code has
 %     not changed.)
-% Example: "code 3fa9c1 (41 P-files), folder 2026Fall".
+% Example: "build 3fa9c1, folder 2026Fall". The label says "build", not
+% "code", so a student does not take it for something to type (D198).
 %
 % Only .p files count, because a .p beside a .m is what MATLAB runs. So
 % VDCore and the semester repo give the same code ID when the semester
@@ -43,7 +44,7 @@ function [stampText, stampInfo] = fcn_VDCore_codeStamp(assignmentName, options)
 % OUTPUTS:
 %
 %      stampText: the label, for example
-%      'code 3fa9c1 (41 P-files), folder 2026Fall'. It holds no backslash,
+%      'build 3fa9c1, folder 2026Fall'. It holds no backslash,
 %      percent sign or quote, so it can go into menu commands.
 %
 %      stampInfo: a structure with fields CodeID (6 characters), FullHash
@@ -67,6 +68,11 @@ function [stampText, stampInfo] = fcn_VDCore_codeStamp(assignmentName, options)
 % 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VDCore_codeStamp
 %   % * First write (VDCore W086)
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VDCore_codeStamp (D198)
+%   % * The label says "build" in place of "code", and no longer the number
+%   %   of P-files (still in stampInfo.NumFiles)
 
 % TO-DO:
 %
@@ -171,7 +177,7 @@ stampInfo.FileNames = relativeNames;
 % The label: no backslash, percent sign or quote (menus pass it through
 % sprintf and eval)
 safeRepoName = regexprep(repoName, '[\\%''"]', '_');
-stampText = sprintf('code %s (%.0f P-files), folder %s', stampInfo.CodeID, stampInfo.NumFiles, safeRepoName);
+stampText = sprintf('build %s, folder %s', stampInfo.CodeID, safeRepoName);
 
 %% Plot the results (for debugging)?
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;

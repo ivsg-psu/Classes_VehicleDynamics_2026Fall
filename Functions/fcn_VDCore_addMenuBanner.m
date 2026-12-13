@@ -2,7 +2,7 @@ function [selections, bannerText] = fcn_VDCore_addMenuBanner(selections, assignm
 %% fcn_VDCore_addMenuBanner
 % Puts one line at the top of an assignment's menu that says which
 % assignment it is and WHICH copy of its code is running, for example
-%     ME 452 Week10_Quiz28_LuGreModel | code 3fa9c1 (12 P-files), folder 2026Fall
+%     ME 452 Week10_Quiz28_LuGreModel | build 3fa9c1, folder 2026Fall
 % so a person looking at the screen (a student, a TA, Sean) can tell two
 % copies or releases apart. It is the same banner Exam 2 already shows
 % (fcn_VDCore_buildExamFromFeeders, W086), made available to every menu
