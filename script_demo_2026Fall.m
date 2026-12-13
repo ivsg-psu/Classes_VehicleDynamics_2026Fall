@@ -162,6 +162,9 @@
 %   % * The path clean-up is now DebugTools' own, with a one-line report
 %   %   % (2026-12-12)
 %   % * Quiz mode runs Week15_QuizItDepends after Quiz34 (W123, 2026-12-12)
+%   % * Exam mode (if 1==0) for Exam 3: it runs Week15_Exam3 instead of
+%   %   % Week10_Exam2 (W111, 2026-12-12). Switch back to quiz mode after
+%   %   % the last Exam 3 sitting
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -352,7 +355,7 @@ fprintf(1,'Checking which scripts need to run:\n');
 fprintf(1,'Optional test, listed as done           : ');
 fcn_DebugTools_cprintf('Blue',' script_Week00_Testing_Internet \n');
 
-if 1==1
+if 1==0
 	% Run Week01_Quiz01_Intro?
 	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week01_Quiz01_Intro',false);
 
@@ -477,8 +480,11 @@ else
 	% % Run Week06_EXAM1? (Quiz 14)
 	% scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week06_EXAM1',true);
 
-	% Run Week10_Exam2?
-	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Exam2',true);
+	% % Run Week10_Exam2?
+	% scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week10_Exam2',true);
+
+	% Run Week15_Exam3?
+	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week15_Exam3',true);
 end
 
 

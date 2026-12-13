@@ -61,6 +61,12 @@ function thisStudentID = fcn_VDCore_getStudentID(varargin)
 %   %   menu saves no Data file in a scripted test run, so the ID was
 %   %   "not found" there (VDCore W086). Students see no change.
 
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_VDCore_getStudentID
+%   % * The Submit entry prints "Student ID saved. Continuing to the assignment."
+%   %   instead of "Quitting" (W094, D141; drafted with Claude).
+%
+
 % TO-DO:
 % 
 % 2026_10_19 by Sean Brennan, sbrennan@psu.edu
@@ -226,7 +232,7 @@ if ~exist('thisStudentID','var')
 	% 	sprintf('selections = fcn_help_%s(%.0f, answers, selections);',thisName,numQuestions+100)
 	% 	};
 	selections(numQuestions).FunctionMoreInputs = [];
-	selections(numQuestions).FunctionSubmission = 'flag_exitMain = 1; fprintf(1,''Quitting\\n'');';
+	selections(numQuestions).FunctionSubmission = 'flag_exitMain = 1; fprintf(1,''Student ID saved. Continuing to the assignment.\\n'');';
 	selections(numQuestions).FunctionSubmissionOptions = {'.'};
 	selections(numQuestions).isAllowableMenuOption = true;
 
