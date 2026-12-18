@@ -18,9 +18,11 @@ function [isReady, report] = fcn_VDCore_checkProjectSubmission(zipName, options)
 %      error. Lines such as "clear all" and "close all" are commented out
 %      in that temporary copy only. The temporary folder is removed after.
 %      The run is timed;
-%   4. lists lines that wait for a person (input, ginput, dialogs, pause
+%   4. looks for your name, email or author lines in file names and code
+%      (projects are graded without names; your 7-digit number is fine);
+%   5. lists lines that wait for a person (input, ginput, dialogs, pause
 %      with no time), since the instructor runs projects unattended;
-%   5. adds SUBMISSION_CHECK.txt to the zip (run time, waits for a person,
+%   6. adds SUBMISSION_CHECK.txt to the zip (run time, waits for a person,
 %      problems found), so the instructor knows before running it.
 % Your project folder is never changed; the zip changes only by that label.
 %
@@ -43,6 +45,10 @@ function [isReady, report] = fcn_VDCore_checkProjectSubmission(zipName, options)
 %      checked, how long the script took, lines that wait for a person,
 %      and the problems found, so the instructor knows before running it.
 %      Nothing else in the zip changes. Default: true.
+%
+%      NamesToFind: FOR TESTS, names to look for in place of the ones found
+%      on this computer (the Windows user name and git's user.name). Not
+%      saved anywhere. Default: {} (found on this computer).
 %
 %      CheckRoot: FOR TESTS, the folder in which the temporary copy is
 %      made. Default: StudentWork/zz_submissionCheck in this repo.
@@ -77,6 +83,9 @@ function [isReady, report] = fcn_VDCore_checkProjectSubmission(zipName, options)
 %   %   says which file to copy from where to where (Sean, 2:19 PM)
 %   % * Records the run time and lines that wait for a person, and labels
 %   %   the zip with SUBMISSION_CHECK.txt (Sean, 2:22 PM)
+%   % * Finds your name in file names and code (the Windows user name and
+%   %   git's user.name), emails, and author lines (Sean, 3:26 PM: a
+%   %   script was named after its author)
 
 % TO-DO:
 % - 2026_12_18 by Sean Brennan, sbrennan@psu.edu
@@ -87,6 +96,7 @@ arguments
 	options.RunScript = []
 	options.CheckRoot (1,:) char = ''
 	options.LabelZip (1,1) logical = true
+	options.NamesToFind cell = {}
 end
 
 repoRoot = fileparts(fileparts(mfilename('fullpath')));
@@ -177,7 +187,9 @@ studentFiles = fcn_INTERNAL_studentCode(mFiles);
 namedData = {};
 % Lines that wait for a person: typed input, mouse clicks, dialogs, a
 % pause with no time (it waits for a key)
-interactionPattern = ['\<(input|ginput|inputdlg|questdlg|listdlg|uigetfile|uiputfile|menu|uiwait|uiconfirm)\s*\(' ...
+% (input and menu count only with a prompt in quotes: a variable named
+% input, read as input(:,1), is fine)
+interactionPattern = ['\<(input|menu)\s*\(\s*[''"]|\<(ginput|inputdlg|questdlg|listdlg|uigetfile|uiputfile|uiwait|uiconfirm)\s*\(' ...
 	'|\<(keyboard|waitforbuttonpress)\>|\<pause\s*(;|,|$|\(\s*\))'];
 for ith_file = 1:numel(studentFiles)
 	for ith_line = 1:numel(studentFiles(ith_file).Lines)
@@ -233,6 +245,38 @@ if ~isempty(report.ScriptFile)
 		end
 	end
 	clear restorePath
+end
+
+% Your name: projects are graded without names (file names, code and
+% comments); your 7-digit folder number is all the instructor needs
+% (Sean, 2026-12-18 3:26 PM: a script was named after its author)
+nameParts = fcn_INTERNAL_namesToFind(options.NamesToFind, repoRoot);
+courseAuthors = {'sbrennan@psu.edu', 'sean brennan'};   % the course's own author lines are fine
+for ith = 1:numel(fileNamesInZip)
+	hit = fcn_INTERNAL_findNames(fileNamesInZip{ith}, nameParts);
+	if ~isempty(hit)
+		report.Problems{end+1} = sprintf(['The file name %s seems to hold your name ("%s"). Projects are graded without names.\n' ...
+			'     FIX: rename it in your project folder, without your name (for example script_myProject.m);\n' ...
+			'     if it is your script, also change question 3 of the menu to the new name. Then Submit again.'], fileNamesInZip{ith}, strjoin(hit, '", "'));
+	end
+end
+for ith_file = 1:numel(studentFiles)
+	for ith_line = 1:numel(studentFiles(ith_file).Lines)
+		lineText = char(studentFiles(ith_file).Lines(ith_line));
+		if contains(lower(lineText), courseAuthors)
+			continue   % the course's own author lines, kept from a copied example
+		end
+		hit = fcn_INTERNAL_findNames(lineText, nameParts);
+		isAuthorLine = ~isempty(regexpi(lineText, ['%.*(\<(written\s+by|author|created\s+by|student\s+name|my\s+name)\s*:?\s*[A-Za-z]' ...
+			'|\d{4}_\d{2}_\d{2}\s+by\s+[A-Za-z])'], 'once')) ...
+			&& isempty(regexp(lineText, '\<\d{7}\>', 'once'));
+		hasEmail = ~isempty(regexp(lineText, '[\w.\-]+@[\w\-]+\.[\w.]+', 'once'));
+		if ~isempty(hit) || isAuthorLine || hasEmail
+			report.Problems{end+1} = sprintf(['%s, line %d may hold your name or email:\n       %s\n' ...
+				'     FIX: remove it from that line (your 7-digit folder number may stay), then Submit again.'], ...
+				studentFiles(ith_file).File, ith_line, strtrim(lineText));
+		end
+	end
 end
 report.Problems = unique(report.Problems, 'stable');
 if ~isempty(report.NeedsPerson)
@@ -401,6 +445,54 @@ for ith_file = 1:numel(mFiles)
 	end
 end
 end % Ends fcn_INTERNAL_commentOutRisky
+
+%% fcn_INTERNAL_namesToFind
+% Lower-case parts (3 letters or more) of names this computer knows for
+% you: the Windows user name and the name git uses for your commits.
+% Common words (user, owner, student, ...) are left out. Nothing is saved.
+function nameParts = fcn_INTERNAL_namesToFind(givenNames, repoRoot)
+names = givenNames;
+if isempty(names)
+	names = {getenv('USERNAME'), getenv('USER')};
+	try
+		[status, gitName] = system(sprintf('git -C "%s" config user.name', repoRoot));
+		if status == 0
+			names{end+1} = strtrim(gitName);
+		end
+	catch
+		% no git on this computer's path: the Windows name is used alone
+	end
+end
+nameParts = {};
+for ith = 1:numel(names)
+	% "JaneDoe", "jane.doe", "Jane Doe" -> jane, doe
+	pieces = regexp(regexprep(char(names{ith}), '([a-z])([A-Z])', '$1 $2'), '[A-Za-z]+', 'match');
+	nameParts = [nameParts lower(pieces)]; %#ok<AGROW>
+end
+commonWords = {'user','users','owner','admin','administrator','student','guest','home','test','class', ...
+	'matlab','project','final','script','data','vehicle','vehicles','system','systems','group','intelligent', ...
+	'computer','laptop','desktop','default','windows','engineering','psu','penn','state','prof','professor'};
+nameParts = unique(nameParts(strlength(nameParts) >= 3 & ~ismember(nameParts, commonWords)));
+end % Ends fcn_INTERNAL_namesToFind
+
+%% fcn_INTERNAL_findNames
+% The name parts found in a text. A part of 4 letters or more counts
+% anywhere ("JaneDoeProject" holds "jane"); a 3-letter part only as a
+% whole word, so "doe" is found in "Jane Doe" or "JaneDoe" but not in
+% "does".
+function hit = fcn_INTERNAL_findNames(text, nameParts)
+lowerText = lower(char(text));
+words = regexp(regexprep(char(text), '([a-z])([A-Z])', '$1 $2'), '[A-Za-z]+', 'match');
+isHit = false(size(nameParts));
+for ith = 1:numel(nameParts)
+	if strlength(nameParts{ith}) >= 4
+		isHit(ith) = contains(lowerText, nameParts{ith});
+	else
+		isHit(ith) = any(strcmpi(words, nameParts{ith}));
+	end
+end
+hit = nameParts(isHit);
+end % Ends fcn_INTERNAL_findNames
 
 %% fcn_INTERNAL_labelZip
 % Rebuilds the zip from a fresh, untouched unpacking plus
