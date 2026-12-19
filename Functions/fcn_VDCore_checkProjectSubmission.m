@@ -86,6 +86,8 @@ function [isReady, report] = fcn_VDCore_checkProjectSubmission(zipName, options)
 %   % * Finds your name in file names and code (the Windows user name and
 %   %   git's user.name), emails, and author lines (Sean, 3:26 PM: a
 %   %   script was named after its author)
+%   % * The label is added by building a new zip and swapping it in, so
+%   %   a check stopped part way never damages the student's zip (8:46 PM)
 
 % TO-DO:
 % - 2026_12_18 by Sean Brennan, sbrennan@psu.edu
@@ -522,7 +524,11 @@ fprintf(fid, '%s\n', lines{:});
 fclose(fid);
 topItems = dir(labelFolder);
 topItems = {topItems(~ismember({topItems.name}, {'.','..'})).name};
-zip(zipName, topItems, labelFolder);
+% Build the labelled zip under another name, then swap it in: if anything
+% stops part way, the student's zip is left as it was
+labelledZip = [tempname(checkRoot) '.zip'];
+zip(labelledZip, topItems, labelFolder);
+movefile(labelledZip, zipName, 'f');
 end % Ends fcn_INTERNAL_labelZip
 
 %% fcn_INTERNAL_yesNo
