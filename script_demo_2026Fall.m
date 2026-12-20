@@ -165,6 +165,11 @@
 %   % * Exam mode (if 1==0) for Exam 3: it runs Week15_Exam3 instead of
 %   %   % Week10_Exam2 (W111, 2026-12-12). Switch back to quiz mode after
 %   %   % the last Exam 3 sitting
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_2026Fall
+%   % * Run order switched back from exam mode to quiz mode (if 1==1)
+%   %   % after the last Exam 3 sitting and final grades (Q254 B, W137)
 
 % TO-DO:
 % - 2026_08_24 by Sean Brennan, sbrennan@psu.edu
@@ -355,7 +360,7 @@ fprintf(1,'Checking which scripts need to run:\n');
 fprintf(1,'Optional test, listed as done           : ');
 fcn_DebugTools_cprintf('Blue',' script_Week00_Testing_Internet \n');
 
-if 1==0
+if 1==1 % 1==1: quiz mode; 1==0: exam mode (runs the exam branch below). Quiz mode since 2026-12-20 (after Exam 3 and final grades).
 	% Run Week01_Quiz01_Intro?
 	scriptToRun = fcn_INTERNAL_checkIfStudentAlreadyDidAssignment(scriptToRun,'Week01_Quiz01_Intro',false);
 
